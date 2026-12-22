@@ -2,7 +2,9 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { homePath, useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import t from './i18n/en.js';
+import ClaimDetail from './pages/ClaimDetail.jsx';
 import ClaimForm from './pages/ClaimForm.jsx';
+import ClaimList from './pages/ClaimList.jsx';
 import ClaimSubmitted from './pages/ClaimSubmitted.jsx';
 import Login from './pages/Login.jsx';
 
@@ -37,9 +39,11 @@ export default function App() {
       <Route path="/claim/submitted" element={<ClaimSubmitted />} />
       <Route element={<RequireUser />}>
         <Route path="/" element={<Home />} />
+        {/* Both roles: staff get 404 from the API for claims not assigned to them. */}
+        <Route element={<Layout crumb={t.menu.claims} />}><Route path="/claims/:id" element={<ClaimDetail />} /></Route>
         <Route element={<RequireUser role="manager" />}>
           <Route element={<Layout crumb={t.menu.dashboard} />}><Route path="/dashboard" element={<ComingSoon title={t.menu.dashboard} />} /></Route>
-          <Route element={<Layout crumb={t.menu.claims} />}><Route path="/claims" element={<ComingSoon title={t.menu.claims} />} /></Route>
+          <Route element={<Layout crumb={t.menu.claims} />}><Route path="/claims" element={<ClaimList />} /></Route>
           <Route element={<Layout crumb={t.menu.settings} />}><Route path="/settings" element={<ComingSoon title={t.menu.settings} />} /></Route>
           <Route element={<Layout crumb={t.menu.modifiedLog} />}><Route path="/modified-log" element={<ComingSoon title={t.menu.modifiedLog} />} /></Route>
         </Route>

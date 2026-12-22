@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from app.api.public import ClaimIn
 from app.core.config import MailConfig
 from app.services import captcha
-from app.services.deadlines import due_at
+from app.services.deadlines import auto_close_at, due_at, is_overdue
 from app.services.mail import confirmation_email, send_mail
 
 SUBMITTED = datetime(2026, 12, 20, 7, 0)
@@ -70,3 +70,23 @@ def test_confirmation_email_has_claim_number():
 
 def test_send_mail_failure_returns_false():
     assert send_mail(MailConfig(host='127.0.0.1', port=1, sender='a@example.com'), 'b@example.com', 'S', 'B') is False
+
+
+DUE = datetime(2026, 12, 21, 7, 0)
+
+
+@pytest.mark.parametrize('status', ['new', 'in_progress'])
+def test_overdue_only_after_the_deadline(status):
+    assert is_overdue(status, DUE, DUE - timedelta(seconds=1)) is False
+    assert is_overdue(status, DUE, DUE) is False  # exactly at the deadline is still on time (BR-04)
+    assert is_overdue(status, DUE, DUE + timedelta(seconds=1)) is True
+
+
+@pytest.mark.parametrize('status', ['resolved', 'closed'])
+def test_resolved_and_closed_are_never_overdue(status):
+    assert is_overdue(status, DUE, DUE + timedelta(days=30)) is False
+
+
+def test_auto_close_date():
+    assert auto_close_at(None) is None
+    assert auto_close_at(DUE) == DUE + timedelta(days=7)
