@@ -137,3 +137,19 @@ def test_seed_without_sample_staff_creates_only_the_manager(mysql_connection):
     with Session(bind=mysql_connection, join_transaction_mode='create_savepoint') as db:
         assert seed(db, PASSWORD, 'manager', 'M', 'm@example.com', sample_staff=False) == {'users': 1, 'categories': 5}
         assert [u.login_id for u in db.scalars(select(User))] == ['manager']
+
+
+@pytest.mark.mysql
+def test_set_password_command_changes_password_and_clears_lock(mysql_client, mysql_connection, seeded):
+    from app.models import ChangeLog
+    from app.set_password import set_password
+    for _ in range(3):
+        wrong(mysql_client, 'manager')
+    with Session(bind=mysql_connection, join_transaction_mode='create_savepoint') as db:
+        assert set_password(db, 'manager', 'a-new-strong-password') is True
+        assert set_password(db, 'nobody', 'a-new-strong-password') is False
+        log = db.scalars(select(ChangeLog).order_by(ChangeLog.id.desc())).first()
+        assert log.summary == 'Password reset for Test Manager (ID manager) by an administrator'
+        assert 'a-new-strong-password' not in log.summary
+    assert mysql_client.post('/api/auth/login', json={'login_id': 'manager', 'password': PASSWORD}).status_code == 401
+    assert mysql_client.post('/api/auth/login', json={'login_id': 'manager', 'password': 'a-new-strong-password'}).status_code == 200

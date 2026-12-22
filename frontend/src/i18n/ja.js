@@ -42,6 +42,8 @@ function summary(text) {
   if (m) return `${m[1]}：${m[2]} 様から受付 · ステータス 新規、優先度 中`;
   m = text.match(/^Added staff account (.+) \(ID (\S+), Support staff\)$/);
   if (m) return `スタッフアカウント「${m[1]}」を追加（ID ${m[2]}、サポート担当）`;
+  m = text.match(/^Password reset for (.+) \(ID (\S+)\) by an administrator$/);
+  if (m) return `${m[1]}（ID ${m[2]}）のパスワードを管理者がリセット`;
   m = text.match(/^Added category "(.*)" \/ "(.*)"$/);
   if (m) return `カテゴリ「${m[2]}」（${m[1]}）を追加`;
   m = text.match(/^Edited staff account (.+?): (.+)$/);
