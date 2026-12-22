@@ -1,5 +1,6 @@
 import {
-  ChevronDown, ExternalLink, FileText, Headset, History, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Sparkles, Users, X,
+  ArrowUpRight, Check, ChevronDown, Copy, FileText, Globe, Headset, History, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus,
+  Search, Sparkles, Users, X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -20,30 +21,86 @@ function menuFor(user) {
   return { claims, managerItems, manager };
 }
 
-// Sidebar in the artifact style: white panel, primary button on top, section labels, full-width items with
-// a left accent bar on the current page. `rail` is the collapsed 64px version (icons only).
+// Sidebar in the artifact style: white panel, primary button on top, section labels and rounded items with an
+// icon tile; the current page is tinted with a left accent bar. Managers also get a card to copy the customer
+// form link for the company website. `rail` is the collapsed 64px version (icons only).
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
+
+function FormLinkCard() {
+  const [copied, setCopied] = useState(false);
+  const url = `${window.location.origin}/claim`;
+  async function copy() {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    } catch {
+      // Clipboard API blocked (e.g. page not focused): fall back to a temporary selected text box.
+      const box = document.createElement('textarea');
+      box.value = url;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.opacity = '0';
+      document.body.appendChild(box);
+      box.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      box.remove();
+    }
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  }
+  return (
+    <div className="mx-3 mt-5 rounded-2xl border border-[#D6E0FA] bg-[linear-gradient(150deg,#EEF3FE_0%,#FFFFFF_70%)] p-3.5">
+      <div className="flex items-center gap-2.5">
+        <span className="w-8 h-8 shrink-0 rounded-lg bg-brand text-white flex items-center justify-center"><Globe size={16} aria-hidden="true" /></span>
+        <p className="m-0 text-[13px] font-bold text-ink leading-tight">{t.menu.formCardTitle}</p>
+      </div>
+      <p className="mt-2 mb-2.5 text-xs leading-[1.6] text-ink-2">{t.menu.formCardText}</p>
+      <p className="m-0 mb-2.5 truncate rounded-lg bg-white border border-line px-2.5 py-1.5 text-[11.5px] text-ink-3 font-mono" title={url}>{url.replace(/^https?:\/\//, '')}</p>
+      <button type="button" onClick={copy}
+        className={`w-full h-9 rounded-lg border-0 text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer ${copied ? 'bg-[#E6F4EA] text-[#137333]' : 'bg-brand-soft text-brand-dark hover:bg-[#DCE6FB]'} ${focusRing}`}>
+        {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+        <span role="status">{copied ? t.menu.copied : t.menu.copyLink}</span>
+      </button>
+    </div>
+  );
+}
+
 function Sidebar({ user, rail = false, onNavigate, onToggleRail }) {
   const { claims, managerItems, manager } = menuFor(user);
-  const item = ({ isActive }) => {
-    const base = `flex items-center w-full box-border min-h-[44px] text-sm no-underline ${rail ? 'justify-center h-12' : 'gap-3.5 pl-5 pr-4'}`;
-    return isActive
-      ? `${base} bg-brand-soft text-brand-dark font-bold shadow-[inset_3px_0_0_#0A3ECC]`
-      : `${base} text-ink-3 font-medium hover:bg-[#F1F4F9]`;
-  };
-  const section = (label) => (rail ? <div className="h-3" /> : (
-    <p className="m-0 pt-3.5 pb-1.5 px-[26px] text-[11px] font-bold tracking-[0.06em] text-ink-2">{label}</p>
+  const shape = rail ? 'justify-center w-11 h-11 mx-auto rounded-xl' : 'gap-3 mx-3 pl-2 pr-3 min-h-[46px] rounded-xl';
+  const item = ({ isActive }) => `group relative flex items-center box-border text-sm no-underline ${shape} ${focusRing} ${isActive
+    ? 'bg-brand-soft text-brand-dark font-bold'
+    : 'text-ink-3 font-medium hover:bg-[#F3F6FC] hover:text-ink'}`;
+  const tile = (active) => `w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${active
+    ? 'bg-brand text-white shadow-[0_2px_6px_rgba(10,62,204,0.35)]'
+    : 'bg-[#F1F4F9] text-ink-2 group-hover:bg-brand-soft group-hover:text-brand'}`;
+  const bar = <span aria-hidden="true" className={`absolute top-2 bottom-2 w-[3px] rounded-full bg-brand ${rail ? '-left-[10px]' : '-left-3'}`} />;
+  const section = (label) => (rail ? <div className="my-2 mx-4 h-px bg-line" /> : (
+    <div className="flex items-center gap-2 pt-4 pb-2 px-5">
+      <p className="m-0 text-[11px] font-bold tracking-[0.08em] text-[#80868B] uppercase">{label}</p>
+      <span className="flex-1 h-px bg-line-soft" />
+    </div>
   ));
   const link = ({ to, label, icon: Icon }) => (
     <NavLink key={to} to={to} className={item} onClick={onNavigate} title={rail ? label : undefined} aria-label={rail ? label : undefined}>
-      <Icon size={20} aria-hidden="true" />{!rail && label}
+      {({ isActive }) => (
+        <>
+          {isActive && bar}
+          <span className={tile(isActive)}><Icon size={17} aria-hidden="true" /></span>
+          {!rail && <span className="flex-1 min-w-0 truncate">{label}</span>}
+        </>
+      )}
     </NavLink>
   );
   return (
     <nav aria-label={t.menu.main} className="h-full box-border bg-white flex flex-col">
-      <div className="flex-1 min-h-0 overflow-y-auto pb-3">
-        <div className={rail ? 'pt-1.5 pb-2 flex justify-center' : 'px-4 pt-4 pb-2'}>
+      <div className="flex-1 min-h-0 overflow-y-auto pb-4 flex flex-col gap-1">
+        <div className={rail ? 'pt-3 pb-1 flex justify-center' : 'px-4 pt-4 pb-1'}>
           <a href="/claim" target="_blank" rel="noopener" title={rail ? t.menu.openForm : undefined} aria-label={rail ? t.menu.openForm : undefined}
-            className={`flex items-center justify-center gap-2.5 h-[42px] rounded-md bg-brand text-white text-sm font-bold no-underline shadow-[0_1px_3px_rgba(10,62,204,0.35)] hover:bg-brand-dark ${rail ? 'w-11 h-11' : 'w-full'}`}>
+            className={`flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#0A3ECC,#3949C8)] text-white text-sm font-bold no-underline shadow-[0_2px_4px_rgba(10,62,204,0.25),0_8px_18px_rgba(10,62,204,0.22)] hover:brightness-110 ${focusRing} ${rail ? 'w-11 h-11' : 'w-full h-11'}`}>
             <Plus size={18} aria-hidden="true" />{!rail && t.menu.newClaim}
           </a>
         </div>
@@ -55,17 +112,20 @@ function Sidebar({ user, rail = false, onNavigate, onToggleRail }) {
             {managerItems.map(link)}
             <a href="/claim" target="_blank" rel="noopener" onClick={onNavigate} title={rail ? t.menu.openForm : undefined}
               aria-label={rail ? t.menu.openForm : undefined} className={item({ isActive: false })}>
-              <ExternalLink size={20} aria-hidden="true" />{!rail && t.menu.openForm}
+              <span className={tile(false)}><ArrowUpRight size={17} aria-hidden="true" /></span>
+              {!rail && <span className="flex-1 min-w-0 truncate">{t.menu.openForm}</span>}
             </a>
+            {!rail && <FormLinkCard />}
           </>
         )}
       </div>
       {onToggleRail && (
-        <div className="shrink-0 border-t border-line">
+        <div className={`shrink-0 border-t border-line ${rail ? 'py-2' : 'p-3'}`}>
           <button type="button" onClick={onToggleRail} aria-expanded={!rail} aria-label={rail ? t.menu.expand : t.menu.collapse}
             title={rail ? t.menu.expand : undefined}
-            className={`flex items-center w-full min-h-[48px] border-0 bg-transparent text-[13px] text-ink-2 cursor-pointer hover:bg-[#F1F4F9] ${rail ? 'justify-center' : 'gap-3 px-5'}`}>
-            {rail ? <PanelLeftOpen size={20} aria-hidden="true" /> : <><PanelLeftClose size={20} aria-hidden="true" />{t.menu.collapse}</>}
+            className={`group flex items-center border-0 bg-transparent text-[13px] font-medium text-ink-2 cursor-pointer rounded-xl hover:bg-[#F3F6FC] hover:text-ink ${focusRing} ${rail ? 'justify-center w-11 h-11 mx-auto' : 'w-full gap-3 pl-2 pr-3 min-h-[44px]'}`}>
+            <span className={tile(false)}>{rail ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}</span>
+            {!rail && t.menu.collapse}
           </button>
         </div>
       )}
