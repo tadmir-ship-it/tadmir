@@ -2,6 +2,8 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { homePath, useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import t from './i18n/en.js';
+import ClaimForm from './pages/ClaimForm.jsx';
+import ClaimSubmitted from './pages/ClaimSubmitted.jsx';
 import Login from './pages/Login.jsx';
 
 // Placeholder for screens built in later phases (Phases 2–5).
@@ -31,7 +33,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/claim" element={<main className="p-6"><ComingSoon title="Customer web form" /></main>} />
+      <Route path="/claim" element={<ClaimForm />} />
+      <Route path="/claim/submitted" element={<ClaimSubmitted />} />
       <Route element={<RequireUser />}>
         <Route path="/" element={<Home />} />
         <Route element={<RequireUser role="manager" />}>
