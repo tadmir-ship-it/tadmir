@@ -99,10 +99,10 @@ export default function ModifiedLog() {
   return (
     <>
       <div>
-        <h1 className="text-[22px] font-bold">{g.title}</h1>
+        <h1 className="text-2xl leading-[1.4] font-bold">{g.title}</h1>
         <p className="mt-1 text-sm text-gray-600">{g.subtitle}</p>
       </div>
-      <section className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] min-w-0">
+      <section className="bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0">
         <form onSubmit={apply} className="flex flex-wrap items-end gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 text-[13px]">
           <label className="flex-[2_1_220px] flex flex-col gap-1 text-gray-700 font-bold">{g.search}
             <input type="search" value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} placeholder={g.searchPlaceholder} maxLength={100}
@@ -126,12 +126,12 @@ export default function ModifiedLog() {
             <input type="date" value={draft.day} onChange={(e) => setDraft({ ...draft, day: e.target.value })}
               className="h-11 sm:h-10 box-border border border-gray-300 rounded-lg px-3 font-normal text-gray-900 bg-white" />
           </label>
-          <button type="submit" className="h-11 sm:h-10 rounded-lg bg-brand text-white px-[18px] font-bold hover:bg-brand-dark w-full sm:w-auto">{t.claims.filter}</button>
+          <button type="submit" className="h-11 sm:h-10 rounded-full bg-brand text-white px-[18px] font-bold hover:bg-brand-dark w-full sm:w-auto">{t.claims.filter}</button>
         </form>
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[820px] border-separate border-spacing-0 text-sm text-left">
+          <table className="crm-table w-full min-w-[820px] border-separate border-spacing-0 text-sm text-left">
             <thead>
-              <tr className="bg-slate-100 text-slate-600 text-xs">
+              <tr className="text-xs">
                 {[g.time, g.changedBy, g.target, g.type, g.change].map((h) => <th key={h} scope="col" className="font-bold px-4 py-2.5 border-b border-gray-200 whitespace-nowrap">{h}</th>)}
               </tr>
             </thead>
@@ -156,7 +156,7 @@ export default function ModifiedLog() {
             <span>{g.showing(rows.length)}</span>
             {hasMore && (
               <button type="button" onClick={loadOlder} disabled={loadingMore}
-                className="min-h-[40px] px-4 rounded-lg border border-gray-300 bg-white text-gray-700 font-bold hover:bg-gray-50 disabled:opacity-50 w-full sm:w-auto">
+                className="min-h-[40px] px-4 rounded-full border-[1.5px] border-line-strong bg-white text-gray-700 font-bold hover:bg-gray-50 disabled:opacity-50 w-full sm:w-auto">
                 {loadingMore ? t.loading : g.loadOlder}
               </button>
             )}

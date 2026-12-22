@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Tables in the artifact style: brand header row, light zebra rows, hover tint. */
+.crm-table thead th { background: #0832a8; color: #fff; font-weight: 700; letter-spacing: .02em; border-bottom: 0; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .16); }
+.crm-table thead th:last-child { box-shadow: none; }
+.crm-table tbody td, .crm-table tbody th { border-bottom-color: #EEF2F7; }
+.crm-table tbody tr:nth-child(even) > td, .crm-table tbody tr:nth-child(even) > th { background: #F8FAFD; }
+.crm-table tbody tr:hover > td, .crm-table tbody tr:hover > th { background: #F1F4F9; }
+.crm-table tbody tr:last-child > td, .crm-table tbody tr:last-child > th { border-bottom: 0; }

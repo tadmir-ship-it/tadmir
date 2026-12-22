@@ -32,6 +32,8 @@ export default function ClaimList() {
     q: params.get('q') ?? '', priority: params.get('priority') ?? '',
     category_id: params.get('category_id') ?? '', assignee: params.get('assignee') ?? '',
   });
+  const urlQ = params.get('q') ?? '';
+  useEffect(() => { setDraft((d) => ({ ...d, q: urlQ })); }, [urlQ]); // header search fills the box
   const [categories, setCategories] = useState([]);
   const [staff, setStaff] = useState([]);
   const [data, setData] = useState(null);
@@ -74,10 +76,10 @@ export default function ClaimList() {
   return (
     <>
       <div>
-        <h1 className="text-[22px] font-bold">{c.title}</h1>
+        <h1 className="text-2xl leading-[1.4] font-bold">{c.title}</h1>
         <p className="mt-1 text-sm text-gray-600">{c.subtitle}</p>
       </div>
-      <section className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] min-w-0">
+      <section className="bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0">
         <form onSubmit={applyFilters} className="flex flex-wrap items-end gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 text-[13px]">
           <label className="flex-[2_1_240px] flex flex-col gap-1 text-gray-700 font-bold">{c.search}
             <input type="search" value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} placeholder={c.searchPlaceholder}
@@ -102,7 +104,7 @@ export default function ClaimList() {
               {staff.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
-          <button type="submit" className="h-11 sm:h-10 rounded-lg bg-brand text-white px-[18px] font-bold hover:bg-brand-dark w-full sm:w-auto">{c.filter}</button>
+          <button type="submit" className="h-11 sm:h-10 rounded-full bg-brand text-white px-[18px] font-bold hover:bg-brand-dark w-full sm:w-auto">{c.filter}</button>
         </form>
 
         <div role="tablist" aria-label={c.statusTabs} className="flex gap-1 px-3 border-b border-gray-200 overflow-x-auto overflow-y-hidden">
@@ -124,9 +126,9 @@ export default function ClaimList() {
         </div>
 
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[880px] border-separate border-spacing-0 text-sm text-left">
+          <table className="crm-table w-full min-w-[880px] border-separate border-spacing-0 text-sm text-left">
             <thead>
-              <tr className="bg-slate-100 text-slate-600 text-xs">
+              <tr className="text-xs">
                 {[c.claimNo, c.customer, c.category, c.status, c.priority, c.assignedTo, c.submitted, c.due].map((h) => (
                   <th key={h} scope="col" className="font-bold px-4 py-2.5 border-b border-gray-200 whitespace-nowrap">{h}</th>
                 ))}
@@ -166,7 +168,7 @@ export default function ClaimList() {
             <nav aria-label={c.pages} className="flex flex-wrap gap-1">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
                 <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => update({ page: n === 1 ? '' : String(n) })}
-                  className={`min-w-[40px] h-10 rounded-lg border ${n === page ? 'border-brand bg-brand-soft text-brand font-bold' : 'border-gray-300 bg-white text-gray-700'}`}>
+                  className={`min-w-[40px] h-10 rounded-full border ${n === page ? 'border-brand bg-brand-soft text-brand font-bold' : 'border-gray-300 bg-white text-gray-700'}`}>
                   {n}
                 </button>
               ))}

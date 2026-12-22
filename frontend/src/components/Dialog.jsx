@@ -26,7 +26,7 @@ export default function Dialog({ title, onClose, children, footer }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900/40 p-0 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="dialog-title"
-        className="w-full sm:max-w-lg max-h-[92vh] sm:max-h-[85vh] flex flex-col bg-white rounded-t-xl sm:rounded-xl shadow-xl">
+        className="w-full sm:max-w-lg max-h-[92vh] sm:max-h-[85vh] flex flex-col bg-white rounded-t-[20px] sm:rounded-[20px] shadow-xl">
         <header className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-gray-200">
           <h2 id="dialog-title" className="text-base font-bold">{title}</h2>
           <button type="button" onClick={onClose} aria-label={t.close} className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100">

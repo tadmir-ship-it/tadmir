@@ -27,7 +27,7 @@ Claude Design artifact: https://claude.ai/artifact/3VAG1LCHS2yMWyCY8rom17 (slug 
 | Form submitted (public) | `project/ClaimSubmitted.dc.html` |
 | Sidebar / Topbar (shared) | `project/Sidebar.dc.html`, `project/Topbar.dc.html` |
 
-Look: brand #0A3ECC, background #edf1f7, Meiryo / Noto Sans JP, blue sidebar, white cards, headset logo. No watermark, no animations, no company name (decided by the user's senior). The login screen has no artboard: build it in the same look.
+Look (updated 2026-12-22, user's choice): layout of the second design artifact https://claude.ai/artifact/SBvdafmLUewuicVpEg9gJn (`project/Login.dc.html`, `project/Main.dc.html`) in the app's own brand: #0A3ECC, headset logo, name "Claim CRM", background #F6F8FC, Roboto / Noto Sans JP. Full-width blue header (logo, claim search, AI assistant button, language, account), white sidebar with a "New claim" button and a left accent bar on the current page (collapsible), one combined number card, rounded white cards (20px), tables with a blue header row and striped rows. The login page shows the artifact's "Keep me signed in" and "Forgot password" items (not available yet; they only show a note). The Passkey / Google / SSO section was removed at the user's request. No watermark, no animations, no company name.
 
 ## Stack
 

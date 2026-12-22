@@ -1,31 +1,22 @@
-import { AlertTriangle, History } from 'lucide-react';
+import { AlertTriangle, Archive, CheckCircle2, History, Inbox, Loader, Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PriorityBadge } from '../components/Badges.jsx';
+import KpiStrip from '../components/KpiStrip.jsx';
 import t, { categoryName } from '../i18n/index.js';
 import { averageText, fullDateTime, spanText } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 const d = t.dashboard;
-const card = 'bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] min-w-0';
+const card = 'bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0';
 const th = 'font-bold px-4 py-2.5 border-b border-gray-200 whitespace-nowrap';
 const td = 'px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700';
-
-function Kpi({ to, label, value, unit, note, tone = 'text-gray-900', danger = false }) {
-  return (
-    <Link to={to} className={`flex-[1_1_160px] block no-underline border rounded-xl px-5 py-4 hover:border-brand ${danger ? 'bg-red-50 border-red-200' : 'bg-white border-gray-200'}`}>
-      <p className={`text-xs font-bold ${danger ? 'text-red-700' : 'text-gray-500'}`}>{label}</p>
-      <p className={`mt-1.5 text-[28px] font-bold leading-tight ${tone}`}>{value}{unit && <span className="text-base ml-1">{unit}</span>}</p>
-      <p className="mt-1 text-xs text-gray-500">{note}</p>
-    </Link>
-  );
-}
 
 function Table({ headers, children }) {
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm text-left">
-        <thead><tr className="bg-slate-100 text-slate-600 text-xs">{headers.map((h, i) => <th key={i} scope="col" className={th}>{h}</th>)}</tr></thead>
+      <table className="crm-table w-full min-w-[640px] border-separate border-spacing-0 text-sm text-left">
+        <thead><tr className="text-xs">{headers.map((h, i) => <th key={i} scope="col" className={th}>{h}</th>)}</tr></thead>
         <tbody>{children}</tbody>
       </table>
     </div>
@@ -54,14 +45,14 @@ export default function Dashboard() {
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 className="text-[22px] font-bold">{d.title}</h1>
+        <h1 className="text-2xl leading-[1.4] font-bold">{d.title}</h1>
         <p className="mt-1 text-sm text-gray-600">{data ? d.subtitle(fullDateTime(data.generated_at)) : d.subtitleLoading}</p>
       </div>
       <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-        <Link to="/modified-log" className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg border border-brand bg-white text-brand text-sm font-bold no-underline hover:bg-brand-soft">
+        <Link to="/modified-log" className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-full border border-brand bg-white text-brand text-sm font-bold no-underline hover:bg-brand-soft">
           <History size={18} aria-hidden="true" />{d.modified}
         </Link>
-        <Link to="/claims" className="flex-1 sm:flex-none inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-brand text-white text-sm font-bold no-underline hover:bg-brand-dark">
+        <Link to="/claims" className="flex-1 sm:flex-none inline-flex items-center justify-center min-h-[44px] px-4 rounded-full bg-brand text-white text-sm font-bold no-underline hover:bg-brand-dark">
           {d.viewAll}
         </Link>
       </div>
@@ -84,15 +75,15 @@ export default function Dashboard() {
   return (
     <>
       {header}
-      <div className="flex flex-wrap gap-4">
-        <Kpi to="/claims?tab=new" label={t.status.new} value={data.counts.new} tone="text-brand" note={d.waitingNote(data.waiting_for_assignment)} />
-        <Kpi to="/claims?tab=in_progress" label={t.status.in_progress} value={data.counts.in_progress} tone="text-amber-800" note={d.staffNote(data.staff_in_progress)} />
-        <Kpi to="/claims?tab=resolved" label={t.status.resolved} value={data.counts.resolved} tone="text-green-800" note={d.resolvedNote} />
-        <Kpi to="/claims?tab=closed" label={t.status.closed} value={data.counts.closed} tone="text-slate-700" note={d.closedNote} />
-        <Kpi to="/claims?tab=overdue" label={d.overdue} value={data.counts.overdue} tone="text-red-700" note={d.overdueNote} danger />
-        <Kpi to="/claims?tab=resolved" label={d.average} value={average ? average.value : '—'} unit={average ? d.units[average.unit] : ''}
-          note={d.averageNote(data.resolved_count)} />
-      </div>
+      <KpiStrip items={[
+        { key: 'new', to: '/claims?tab=new', label: t.status.new, value: data.counts.new, note: d.waitingNote(data.waiting_for_assignment), icon: Inbox, tone: 'brand' },
+        { key: 'progress', to: '/claims?tab=in_progress', label: t.status.in_progress, value: data.counts.in_progress, note: d.staffNote(data.staff_in_progress), icon: Loader, tone: 'amber' },
+        { key: 'resolved', to: '/claims?tab=resolved', label: t.status.resolved, value: data.counts.resolved, note: d.resolvedNote, icon: CheckCircle2, tone: 'green' },
+        { key: 'closed', to: '/claims?tab=closed', label: t.status.closed, value: data.counts.closed, note: d.closedNote, icon: Archive, tone: 'slate' },
+        { key: 'overdue', to: '/claims?tab=overdue', label: d.overdue, value: data.counts.overdue, note: d.overdueNote, icon: AlertTriangle, tone: 'red' },
+        { key: 'average', to: '/claims?tab=resolved', label: d.average, value: average ? average.value : '—', unit: average ? d.units[average.unit] : '',
+          note: d.averageNote(data.resolved_count), icon: Timer, tone: 'cyan' },
+      ]} />
 
       <div className="flex flex-wrap gap-5 items-start">
         <section className={`flex-[999_1_560px] ${card}`}>
@@ -156,7 +147,7 @@ export default function Dashboard() {
                   <td className={td}>{fullDateTime(row.submitted_at)}</td>
                   <td className={td}>{left > 0 ? spanText(left) : <span className="font-bold text-red-700">{d.overdueFor(spanText(-left))}</span>}</td>
                   <td className={td}>
-                    <Link to={`/claims/${row.id}`} className="inline-flex items-center min-h-[36px] px-3.5 rounded-lg border border-brand text-brand text-[13px] font-bold no-underline hover:bg-brand-soft">{d.assign}</Link>
+                    <Link to={`/claims/${row.id}`} className="inline-flex items-center min-h-[36px] px-3.5 rounded-full border border-brand text-brand text-[13px] font-bold no-underline hover:bg-brand-soft">{d.assign}</Link>
                   </td>
                 </tr>
               );

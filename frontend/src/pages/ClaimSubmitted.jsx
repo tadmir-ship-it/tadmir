@@ -15,7 +15,7 @@ export default function ClaimSubmitted() {
   return (
     <PublicLayout homeUrl={config.home_url}>
       <main className="w-full max-w-[640px] mx-auto box-border px-4 sm:px-6 py-10 sm:py-14">
-        <section className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04),0_2px_8px_-2px_rgba(16,24,40,0.06)] px-5 sm:px-8 py-10 flex flex-col items-center gap-4 text-center">
+        <section className="bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] px-5 sm:px-8 py-10 flex flex-col items-center gap-4 text-center">
           <span className="w-14 h-14 rounded-full bg-green-50 text-green-800 flex items-center justify-center">
             <Check size={28} aria-hidden="true" />
           </span>
@@ -28,7 +28,7 @@ export default function ClaimSubmitted() {
             {f.sentTo} <strong>{state.email}</strong>{f.sentToEnd} {f.nextSteps}
           </p>
           <p className="text-[13px] leading-relaxed text-gray-600">{f.noEmail}</p>
-          <Link to="/claim" className="mt-2 inline-flex items-center min-h-[44px] px-5 rounded-lg border border-brand text-brand text-sm font-bold no-underline hover:bg-brand-soft">
+          <Link to="/claim" className="mt-2 inline-flex items-center min-h-[44px] px-5 rounded-full border border-brand text-brand text-sm font-bold no-underline hover:bg-brand-soft">
             {f.another}
           </Link>
         </section>

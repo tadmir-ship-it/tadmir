@@ -105,7 +105,7 @@ export default function ClaimForm() {
           <p className="mt-2 text-[15px] leading-7 text-gray-700">{f.intro}</p>
         </div>
         <form onSubmit={submit} noValidate
-          className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04),0_2px_8px_-2px_rgba(16,24,40,0.06)] p-5 sm:p-7 flex flex-col gap-[22px] text-sm">
+          className="bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] p-5 sm:p-7 flex flex-col gap-[22px] text-sm">
           {(formError || loadError) && (
             <p role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-3 py-2">{say(formError || loadError)}</p>
           )}
@@ -160,7 +160,7 @@ export default function ClaimForm() {
           <div className="flex flex-wrap items-center justify-between gap-4 pt-[22px] border-t border-gray-200">
             <p className="m-0 flex-[1_1_320px] text-[13px] leading-relaxed text-gray-600">{f.privacy}</p>
             <button type="submit" disabled={busy}
-              className="inline-flex items-center justify-center min-h-[48px] px-7 rounded-lg bg-brand text-white text-[15px] font-bold hover:bg-brand-dark disabled:opacity-60 disabled:cursor-wait w-full sm:w-auto">
+              className="inline-flex items-center justify-center min-h-[48px] px-7 rounded-full bg-brand text-white text-[15px] font-bold hover:bg-brand-dark disabled:opacity-60 disabled:cursor-wait w-full sm:w-auto">
               {busy ? f.submitting : f.submit}
             </button>
           </div>

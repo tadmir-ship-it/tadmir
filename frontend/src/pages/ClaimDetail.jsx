@@ -8,7 +8,7 @@ import { durationSince, fullDateTime, shortDateTime } from '../services/format.j
 import { useApi } from '../services/useApi.js';
 
 const d = t.detail;
-const card = 'bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] min-w-0';
+const card = 'bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0';
 const selectClass = 'h-11 sm:h-10 border border-gray-300 rounded-lg px-2.5 font-normal bg-white text-gray-900 disabled:bg-gray-50 disabled:text-gray-600';
 const HISTORY_DOT = { new_claim: 'bg-gray-500', assignment: 'bg-brand', priority: 'bg-brand', status: 'bg-amber-600', note: 'bg-gray-400' };
 
@@ -100,7 +100,7 @@ function HandlingForm({ claim, staff, manager, onSaved }) {
       )}
       {message && <p role={message.ok ? 'status' : 'alert'} className={message.ok ? 'text-green-800' : 'text-red-700'}>{message.text}</p>}
       <button type="submit" disabled={busy || !changed}
-        className="min-h-[44px] rounded-lg bg-brand text-white text-sm font-bold hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed">
+        className="min-h-[44px] rounded-full bg-brand text-white text-sm font-bold hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed">
         {busy ? d.saving : d.save}
       </button>
     </form>
@@ -136,7 +136,7 @@ function NoteForm({ claimId, onSaved }) {
         className={`w-full box-border border rounded-lg px-3 py-2.5 text-base sm:text-sm resize-y ${error ? 'border-red-600' : 'border-gray-300'}`} />
       {error && <p id="note-error" role="alert" className="text-[13px] text-red-700">{error}</p>}
       <button type="submit" disabled={busy}
-        className="self-stretch sm:self-end min-h-[44px] sm:min-h-[40px] rounded-lg bg-brand text-white px-[18px] text-sm font-bold hover:bg-brand-dark disabled:opacity-50">
+        className="self-stretch sm:self-end min-h-[44px] sm:min-h-[40px] rounded-full bg-brand text-white px-[18px] text-sm font-bold hover:bg-brand-dark disabled:opacity-50">
         {busy ? d.saving : d.addNoteButton}
       </button>
     </form>
@@ -201,7 +201,7 @@ export default function ClaimDetail() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[22px] font-bold">{claim.claim_number}</h1>
+            <h1 className="text-2xl leading-[1.4] font-bold">{claim.claim_number}</h1>
             <StatusBadge status={claim.status} large />
             <PriorityBadge priority={claim.priority} large />
             {claim.overdue && <OverdueBadge>{d.overdueBy(overdueFor)}</OverdueBadge>}
@@ -268,7 +268,7 @@ export default function ClaimDetail() {
           </section>
 
           {['new', 'in_progress'].includes(claim.status) && (
-            <section className={`rounded-xl border px-5 py-4 text-sm ${claim.overdue ? 'bg-red-50 border-red-200 text-red-900' : 'bg-white border-gray-200 text-gray-700'}`}>
+            <section className={`rounded-[20px] border px-5 py-4 text-sm ${claim.overdue ? 'bg-red-50 border-red-200 text-red-900' : 'bg-white border-gray-200 text-gray-700'}`}>
               <h2 className={`text-sm font-bold ${claim.overdue ? 'text-red-700' : 'text-gray-900'}`}>{d.deadline}</h2>
               <p className="mt-1.5">{d.dueText(fullDateTime(claim.due_at), t.priority[claim.priority], d.limits[claim.priority])}</p>
               {claim.overdue && <p className="mt-1 font-bold">{d.overdueBy(overdueFor)}</p>}

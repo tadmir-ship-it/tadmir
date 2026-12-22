@@ -5,7 +5,7 @@ import { request } from '../services/api.js';
 
 // ID box on the sign-in page: typing works as before, and a click opens a list of active accounts.
 // Picking one fills the ID and moves to the password; the password is still required.
-export default function AccountPicker({ id, value, onChange, onPicked, inputClass }) {
+export default function AccountPicker({ id, value, onChange, onPicked, inputClass, placeholder }) {
   const listId = useId();
   const [accounts, setAccounts] = useState([]);
   const [open, setOpen] = useState(false);
@@ -42,8 +42,8 @@ export default function AccountPicker({ id, value, onChange, onPicked, inputClas
   }
 
   return (
-    <div className="relative">
-      <input id={id} value={value} required autoCapitalize="none" spellCheck="false" autoComplete="off"
+    <div className="relative w-full">
+      <input id={id} value={value} placeholder={placeholder} required autoCapitalize="none" spellCheck="false" autoComplete="off"
         role="combobox" aria-autocomplete="list" aria-expanded={expanded} aria-controls={listId}
         aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
         onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(-1); }}

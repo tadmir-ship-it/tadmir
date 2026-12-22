@@ -4,10 +4,10 @@ import t from '../i18n/index.js';
 import { useApi } from '../services/useApi.js';
 
 const s = t.settings;
-const card = 'bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] min-w-0';
+const card = 'bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0';
 const inputClass = (bad) => `w-full h-11 sm:h-10 box-border border rounded-lg px-3 text-base sm:text-sm font-normal text-gray-900 ${bad ? 'border-red-600' : 'border-gray-300'}`;
-const primary = 'min-h-[44px] sm:min-h-[40px] rounded-lg bg-brand text-white px-[18px] text-sm font-bold hover:bg-brand-dark disabled:opacity-50';
-const secondary = 'min-h-[44px] sm:min-h-[40px] rounded-lg border border-gray-300 bg-white text-gray-700 px-[18px] text-sm font-bold hover:bg-gray-50';
+const primary = 'min-h-[44px] sm:min-h-[40px] rounded-full bg-brand text-white px-[18px] text-sm font-bold hover:bg-brand-dark disabled:opacity-50';
+const secondary = 'min-h-[44px] sm:min-h-[40px] rounded-full border-[1.5px] border-line-strong bg-white text-gray-700 px-[18px] text-sm font-bold hover:bg-gray-50';
 
 function fieldErrors(error) {
   const taken = { login_id: s.errors.loginIdTaken, name_en: s.errors.nameEnTaken };
@@ -211,7 +211,7 @@ export default function Settings() {
 
   const heading = (
     <div>
-      <h1 className="text-[22px] font-bold">{s.title}</h1>
+      <h1 className="text-2xl leading-[1.4] font-bold">{s.title}</h1>
       <p className="mt-1 text-sm text-gray-600">{s.subtitle}</p>
     </div>
   );
@@ -235,9 +235,9 @@ export default function Settings() {
           <button type="button" onClick={() => setDialog({ kind: 'staff' })} className={`${primary} w-full sm:w-auto`}>{s.addStaff}</button>
         </header>
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[720px] border-separate border-spacing-0 text-sm text-left">
+          <table className="crm-table w-full min-w-[720px] border-separate border-spacing-0 text-sm text-left">
             <thead>
-              <tr className="bg-slate-100 text-slate-600 text-xs">
+              <tr className="text-xs">
                 {[s.name, s.email, s.loginId, s.role, s.openClaims, s.status].map((h) => <th key={h} scope="col" className="font-bold px-4 py-2.5 border-b border-gray-200 whitespace-nowrap">{h}</th>)}
                 <th scope="col" className="px-4 py-2.5 border-b border-gray-200"><span className="sr-only">{s.actions}</span></th>
               </tr>
@@ -258,7 +258,7 @@ export default function Settings() {
                   <td className="px-4 py-2 border-b border-gray-100 text-right">
                     {u.editable && (
                       <button type="button" onClick={() => setDialog({ kind: 'staff', item: u })} aria-label={s.editStaff(u.name)}
-                        className="min-h-[36px] px-3.5 rounded-lg border border-gray-300 text-[13px] font-bold text-gray-700 hover:bg-gray-50">{s.edit}</button>
+                        className="min-h-[36px] px-3.5 rounded-full border-[1.5px] border-line-strong text-[13px] font-bold text-gray-700 hover:bg-gray-50">{s.edit}</button>
                     )}
                   </td>
                 </tr>
@@ -282,7 +282,7 @@ export default function Settings() {
                   {!c.is_active && <span className="ml-2 inline-block rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-xs font-bold">{s.hidden}</span>}
                 </span>
                 <button type="button" onClick={() => setDialog({ kind: 'category', item: c })} aria-label={s.editCategory(c.name_en)}
-                  className="min-h-[36px] px-3.5 rounded-lg border border-gray-300 text-[13px] font-bold text-gray-700 hover:bg-gray-50">{s.edit}</button>
+                  className="min-h-[36px] px-3.5 rounded-full border-[1.5px] border-line-strong text-[13px] font-bold text-gray-700 hover:bg-gray-50">{s.edit}</button>
               </li>
             ))}
           </ul>

@@ -9,14 +9,14 @@ export default function PublicLayout({ homeUrl, children }) {
       <header className="bg-brand text-white">
         <div className="max-w-[880px] mx-auto box-border px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-full bg-white text-brand flex items-center justify-center">
-              <Headset size={20} aria-hidden="true" />
+            <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white text-brand flex items-center justify-center shadow-[0_4px_12px_rgba(8,40,100,0.22)]">
+              <Headset size={22} aria-hidden="true" />
             </span>
-            <span className="text-base font-bold">{t.publicForm.brand}</span>
+            <span className="text-base sm:text-[19px] font-bold tracking-[0.02em]">{t.publicForm.brand}</span>
           </div>
           <div className="flex items-center gap-2.5">
             {homeUrl && (
-              <a href={homeUrl} className="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-full border border-white/60 text-white text-[13px] font-bold no-underline hover:bg-white/10">
+              <a href={homeUrl} className="inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-full border-0 hover:bg-white/15 text-white text-[13px] font-bold no-underline">
                 <Home size={16} aria-hidden="true" />{t.publicForm.home}
               </a>
             )}

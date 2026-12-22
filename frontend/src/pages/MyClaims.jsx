@@ -1,20 +1,15 @@
+import { AlertTriangle, CheckCircle2, Inbox, Loader, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { OverdueBadge, PriorityBadge } from '../components/Badges.jsx';
+import KpiStrip from '../components/KpiStrip.jsx';
 import t, { categoryName } from '../i18n/index.js';
 import { shortDate, shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 const m = t.myClaims;
 const c = t.claims;
-
-const CARD_STYLE = {
-  new: 'bg-white border-gray-200 [&>p:first-child]:text-gray-500 [&>p:last-child]:text-brand',
-  in_progress: 'bg-white border-gray-200 [&>p:first-child]:text-gray-500 [&>p:last-child]:text-amber-800',
-  overdue: 'bg-red-50 border-red-200 [&>p]:text-red-700',
-  resolved: 'bg-white border-gray-200 [&>p:first-child]:text-gray-500 [&>p:last-child]:text-green-800',
-};
 
 const SELECT_STYLE = {
   new: 'border-brand bg-brand-soft text-brand',
@@ -55,15 +50,17 @@ export default function MyClaims() {
   const [reload, setReload] = useState(0);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const q = (params.get('q') ?? '').trim();
 
   useEffect(() => {
     const controller = new AbortController();
     setError('');
-    api('/claims?tab=active', { signal: controller.signal })
+    api(`/claims?${new URLSearchParams({ tab: 'active', ...(q ? { q } : {}) })}`, { signal: controller.signal })
       .then(setData)
       .catch((err) => { if (err.name !== 'AbortError') setError(c.loadFailed); });
     return () => controller.abort();
-  }, [api, reload]);
+  }, [api, reload, q]);
 
   async function changeStatus(row, status) {
     setBusyId(row.id);
@@ -82,20 +79,27 @@ export default function MyClaims() {
   return (
     <>
       <div>
-        <h1 className="text-[22px] font-bold">{m.title}</h1>
+        <h1 className="text-2xl leading-[1.4] font-bold">{m.title}</h1>
         <p className="mt-1 text-sm text-gray-600">{m.subtitle(user.name)}</p>
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        {['new', 'in_progress', 'overdue', 'resolved'].map((key) => (
-          <div key={key} className={`flex-[1_1_140px] border rounded-xl px-5 py-4 ${CARD_STYLE[key]}`}>
-            <p className="text-xs font-bold">{m.cards[key]}</p>
-            <p className="mt-1.5 text-[28px] font-bold leading-tight">{data ? data.counts[key] : '–'}</p>
-          </div>
-        ))}
-      </div>
+      <KpiStrip columns="lg:grid-cols-4" items={[
+        { key: 'new', label: m.cards.new, value: data ? data.counts.new : '–', icon: Inbox, tone: 'brand' },
+        { key: 'in_progress', label: m.cards.in_progress, value: data ? data.counts.in_progress : '–', icon: Loader, tone: 'amber' },
+        { key: 'overdue', label: m.cards.overdue, value: data ? data.counts.overdue : '–', icon: AlertTriangle, tone: 'red' },
+        { key: 'resolved', label: m.cards.resolved, value: data ? data.counts.resolved : '–', icon: CheckCircle2, tone: 'green' },
+      ]} />
+      {q && (
+        <p className="m-0 self-start inline-flex items-center gap-2 rounded-full bg-brand-soft text-brand-dark text-sm font-bold pl-3.5 pr-1 py-1">
+          {c.search}: {q}
+          <button type="button" aria-label={t.menu.close} onClick={() => setParams({})}
+            className="w-8 h-8 rounded-full border-0 bg-transparent text-brand-dark flex items-center justify-center cursor-pointer hover:bg-white">
+            <X size={16} aria-hidden="true" />
+          </button>
+        </p>
+      )}
 
-      <section className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] min-w-0">
+      <section className="bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0">
         <header className="px-4 sm:px-6 py-4 border-b border-gray-200">
           <h2 className="text-base font-bold">{m.tableTitle}</h2>
           <p className="text-xs text-gray-500">{m.tableHelp}</p>
@@ -107,9 +111,9 @@ export default function MyClaims() {
           </p>
         )}
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm text-left">
+          <table className="crm-table w-full min-w-[760px] border-separate border-spacing-0 text-sm text-left">
             <thead>
-              <tr className="bg-slate-100 text-slate-600 text-xs">
+              <tr className="text-xs">
                 {[c.claimNo, c.customer, c.category, c.priority, c.due, c.status].map((h) => (
                   <th key={h} scope="col" className="font-bold px-4 py-2.5 border-b border-gray-200 whitespace-nowrap">{h}</th>
                 ))}
