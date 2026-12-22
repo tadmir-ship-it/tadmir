@@ -1,5 +1,5 @@
 import {
-  ArrowUpRight, Check, ChevronDown, Copy, FileText, Globe, Headset, History, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus,
+  ArrowUpRight, ChevronDown, FileText, Headset, History, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus,
   Search, Sparkles, Users, X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -22,51 +22,8 @@ function menuFor(user) {
 }
 
 // Sidebar in the artifact style: white panel, primary button on top, section labels and rounded items with an
-// icon tile; the current page is tinted with a left accent bar. Managers also get a card to copy the customer
-// form link for the company website. `rail` is the collapsed 64px version (icons only).
+// icon tile; the current page is tinted with a left accent bar. `rail` is the collapsed 64px version (icons only).
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
-
-function FormLinkCard() {
-  const [copied, setCopied] = useState(false);
-  const url = `${window.location.origin}/claim`;
-  async function copy() {
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(url);
-      ok = true;
-    } catch {
-      // Clipboard API blocked (e.g. page not focused): fall back to a temporary selected text box.
-      const box = document.createElement('textarea');
-      box.value = url;
-      box.setAttribute('readonly', '');
-      box.style.position = 'fixed';
-      box.style.opacity = '0';
-      document.body.appendChild(box);
-      box.select();
-      try { ok = document.execCommand('copy'); } catch { ok = false; }
-      box.remove();
-    }
-    if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  }
-  return (
-    <div className="mx-3 mt-5 rounded-2xl border border-[#D6E0FA] bg-[linear-gradient(150deg,#EEF3FE_0%,#FFFFFF_70%)] p-3.5">
-      <div className="flex items-center gap-2.5">
-        <span className="w-8 h-8 shrink-0 rounded-lg bg-brand text-white flex items-center justify-center"><Globe size={16} aria-hidden="true" /></span>
-        <p className="m-0 text-[13px] font-bold text-ink leading-tight">{t.menu.formCardTitle}</p>
-      </div>
-      <p className="mt-2 mb-2.5 text-xs leading-[1.6] text-ink-2">{t.menu.formCardText}</p>
-      <p className="m-0 mb-2.5 truncate rounded-lg bg-white border border-line px-2.5 py-1.5 text-[11.5px] text-ink-3 font-mono" title={url}>{url.replace(/^https?:\/\//, '')}</p>
-      <button type="button" onClick={copy}
-        className={`w-full h-9 rounded-lg border-0 text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer ${copied ? 'bg-[#E6F4EA] text-[#137333]' : 'bg-brand-soft text-brand-dark hover:bg-[#DCE6FB]'} ${focusRing}`}>
-        {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-        <span role="status">{copied ? t.menu.copied : t.menu.copyLink}</span>
-      </button>
-    </div>
-  );
-}
 
 function Sidebar({ user, rail = false, onNavigate, onToggleRail }) {
   const { claims, managerItems, manager } = menuFor(user);
@@ -115,7 +72,6 @@ function Sidebar({ user, rail = false, onNavigate, onToggleRail }) {
               <span className={tile(false)}><ArrowUpRight size={17} aria-hidden="true" /></span>
               {!rail && <span className="flex-1 min-w-0 truncate">{t.menu.openForm}</span>}
             </a>
-            {!rail && <FormLinkCard />}
           </>
         )}
       </div>

@@ -4,6 +4,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
+import Avatar from '../components/Avatar.jsx';
 import { PriorityBadge } from '../components/Badges.jsx';
 import KpiStrip from '../components/KpiStrip.jsx';
 import t, { categoryName } from '../i18n/index.js';
@@ -70,11 +71,6 @@ function Empty({ icon: Icon, tone, title, text }) {
       <p className="m-0 text-[13px] text-ink-2 max-w-[360px]">{text}</p>
     </div>
   );
-}
-
-function Initials({ name }) {
-  const letters = (name || '?').trim().split(/\s+/).map((w) => [...w][0]).slice(0, 2).join('').toUpperCase();
-  return <span aria-hidden="true" className="w-7 h-7 shrink-0 rounded-full bg-[#EEF0FD] text-[#3949C8] text-[11px] font-bold flex items-center justify-center">{letters}</span>;
 }
 
 // Time left before the limit as a coloured pill: red when overdue, amber under 24 hours, green otherwise.
@@ -174,7 +170,7 @@ export default function Dashboard() {
                     <td className={td}><PriorityBadge priority={row.priority} /></td>
                     <td className={td}>
                       {row.assignee
-                        ? <span className="inline-flex items-center gap-2"><Initials name={row.assignee.name} />{row.assignee.name}</span>
+                        ? <span className="inline-flex items-center gap-2"><Avatar name={row.assignee.name} />{row.assignee.name}</span>
                         : <span className="text-gray-500">{t.claims.unassigned}</span>}
                     </td>
                     <td className={td}>
@@ -250,7 +246,7 @@ export default function Dashboard() {
             {data.waiting.map((row) => (
               <tr key={row.id}>
                 <ClaimLink row={row} />
-                <td className={td}><span className="inline-flex items-center gap-2"><Initials name={row.customer_name} />{row.customer_name}</span></td>
+                <td className={td}><span className="inline-flex items-center gap-2"><Avatar name={row.customer_name} />{row.customer_name}</span></td>
                 <td className={td}>{categoryName(row)}</td>
                 <td className={td}>{fullDateTime(row.submitted_at)}</td>
                 <td className={td}><TimeLeft ms={new Date(row.due_at).getTime() - now} /></td>
