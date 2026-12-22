@@ -89,6 +89,32 @@ function Intro() {
   );
 }
 
+// Static decoration behind the sign-in card: soft colour glows, a fading dot grid, thin rings and a few
+// sample chips (illustration only, hidden on phones). No animation.
+function Backdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div className="absolute inset-0 bg-[linear-gradient(160deg,#F6F8FC_0%,#EDF2FD_55%,#F6F8FC_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(rgba(10,62,204,0.13)_1px,transparent_1.3px)] bg-[length:22px_22px] [mask-image:radial-gradient(70%_60%_at_50%_50%,#000_30%,transparent_80%)]" />
+      <div className="absolute -top-32 -right-24 w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(10,62,204,0.18),transparent_68%)]" />
+      <div className="absolute -bottom-36 -left-28 w-[440px] h-[440px] rounded-full bg-[radial-gradient(circle,rgba(253,214,99,0.30),transparent_68%)]" />
+      <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] rounded-full border border-[rgba(10,62,204,0.10)]" />
+      <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full border border-dashed border-[rgba(10,62,204,0.08)]" />
+      <div className="hidden xl:flex absolute top-[14%] left-[7%] items-center gap-2 rounded-2xl bg-white/90 border border-line px-3 py-2 shadow-[0_10px_24px_rgba(16,24,40,0.08)] -rotate-3">
+        <span className="w-7 h-7 rounded-lg bg-[#E6F4EA] text-[#137333] flex items-center justify-center"><Check size={15} /></span>
+        <span className="text-[11.5px] leading-tight text-ink-2"><b className="block text-ink text-[12px]">CLM-2026-0012</b>{t.login.sampleOnTime}</span>
+      </div>
+      <div className="hidden xl:flex absolute bottom-[16%] right-[6%] items-center gap-2 rounded-2xl bg-white/90 border border-line px-3 py-2 shadow-[0_10px_24px_rgba(16,24,40,0.08)] rotate-2">
+        <span className="w-7 h-7 rounded-lg bg-[#FEF7E0] text-[#B06000] flex items-center justify-center"><Clock size={15} /></span>
+        <span className="text-[11.5px] leading-tight text-ink-2"><b className="block text-ink text-[12px]">7</b>{t.login.sampleToday}</span>
+      </div>
+      <div className="hidden xl:block absolute top-[22%] right-[10%] w-14 h-14 rounded-2xl border-2 border-[rgba(10,62,204,0.14)] rotate-12" />
+      <div className="hidden xl:block absolute bottom-[24%] left-[11%] w-3 h-3 rounded-full bg-brand/30" />
+      <div className="hidden xl:block absolute top-[40%] left-[5%] w-2 h-2 rounded-full bg-[#FDD663]" />
+    </div>
+  );
+}
+
 export default function Login() {
   const { user, login, sessionEnded } = useAuth();
   const [loginId, setLoginId] = useState('');
@@ -141,9 +167,12 @@ export default function Login() {
 
       <div className="flex-[1_0_auto] flex flex-wrap">
         <Intro />
-        <section className="flex-[1_1_460px] box-border px-4 sm:px-8 pt-5 pb-7 md:py-12 flex items-start md:items-center justify-center">
-          <div className="w-full max-w-[452px] flex flex-col gap-[18px]">
-            <div className="bg-white border border-line rounded-[20px] sm:rounded-3xl px-5 pt-6 pb-[22px] sm:px-8 sm:pt-8 sm:pb-7 box-border shadow-[0_1px_2px_rgba(16,24,40,0.04),0_16px_40px_rgba(16,24,40,0.08)] flex flex-col gap-[22px]">
+        <section className="relative isolate overflow-hidden flex-[1_1_460px] box-border px-4 sm:px-8 pt-5 pb-7 md:py-12 flex items-start md:items-center justify-center">
+          <Backdrop />
+          <div className="relative w-full max-w-[452px] flex flex-col gap-[18px]">
+            <div aria-hidden="true" className="absolute -inset-x-6 -top-6 h-[420px] -z-10 rounded-[40px] bg-[radial-gradient(60%_60%_at_50%_40%,rgba(10,62,204,0.16),transparent_70%)] blur-2xl" />
+            <div className="relative overflow-hidden bg-white border border-line rounded-[20px] sm:rounded-3xl px-5 pt-6 pb-[22px] sm:px-8 sm:pt-8 sm:pb-7 box-border shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_60px_rgba(10,62,204,0.14)] flex flex-col gap-[22px]">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,#0A3ECC,#3949C8_55%,#FDD663)]" />
               <div>
                 <h2 className="m-0 text-[28px] leading-[1.35] font-bold tracking-[0.01em]">{t.login.title}</h2>
                 <p className="mt-1.5 mb-0 text-[13.5px] leading-[1.75] text-ink-2">{t.login.subtitle}</p>
