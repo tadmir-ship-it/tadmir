@@ -1,6 +1,6 @@
 # Customer Claim CRM Dashboard — Requirements
 
-**Status:** Complete (6 rounds, reviewed 2026-12-21; updated 2026-12-22)
+**Status:** Complete (6 rounds, reviewed 2026-12-21; updated 2026-12-22, open questions closed)
 
 ## Confirmed requirements
 
@@ -49,6 +49,7 @@
   - **Low:** 7 days
 - A claim is overdue only **after** its limit has passed. For example, a High claim at exactly 24:00:00 is still on time, and anything after that is overdue.
 - New claims default to **Medium** priority until the manager changes it.
+- If the manager changes a claim's priority, the deadline is **recalculated with the new priority's limit, still counted from the submission time**.
 - Resolved and Closed claims are never overdue. A claim moved back to In progress is checked again.
 - Every change in the system is recorded in the **"Modified" log**, which only the manager sees.
 
@@ -58,6 +59,8 @@
   - Category (dropdown)
   - Description
   - Order or product number
+- **Required fields:** name, email, category and description. Phone and order/product number are optional.
+- The claim page has **spam protection (CAPTCHA)** that the customer must pass before submitting.
 - Each claim also keeps:
   - Claim number
   - Status
@@ -90,9 +93,7 @@
 - Hosted on **Google Cloud** (App Engine or Cloud Run, to be chosen in the spec).
 
 ## Open questions
-- Which web form fields are required besides email?
-- If a manager changes a claim's priority, is its deadline recalculated?
-- Should the claim page have spam protection (such as a CAPTCHA)?
+- None.
 
 ## Interview log
 - 2026-12-21 — Topic received: "Customer Claim CRM dashboard banate chai." File created.
@@ -105,3 +106,4 @@
 - 2026-12-21 — Final review: goal, scope, users and workflow all confirmed. No conflict between features and exclusions. Three minor permission and overdue questions left open for the spec. Status set to Complete.
 - 2026-12-21 — Spec questions settled: manager can reassign, add notes and change status; Resolved and Closed claims are never overdue.
 - 2026-12-22 — User described the full flow: website "Claim" button opens the claim page; staff sign in with their own ID and password and see only claims assigned to them; every change appears in the manager's "Modified" log.
+- 2026-12-22 — Open questions closed: required fields stay as designed (name, email, category, description); priority change recalculates the deadline from submission time; CAPTCHA required on the claim page.
