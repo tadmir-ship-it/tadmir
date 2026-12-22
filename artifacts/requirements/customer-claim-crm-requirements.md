@@ -1,6 +1,6 @@
 # Customer Claim CRM Dashboard — Requirements
 
-**Status:** Complete (6 rounds, reviewed 2026-12-21)
+**Status:** Complete (6 rounds, reviewed 2026-12-21; updated 2026-12-22)
 
 ## Confirmed requirements
 
@@ -17,20 +17,28 @@
   - A customer login or portal, and a separate Admin role
   - File/photo attachments
   - Staff emailing customers from the system, or staff reassigning claims
+  - Staff seeing claims that are not assigned to them
 
 ### Users and permissions
-- **Support staff:** work on assigned claims (internal notes, status changes).
+- **Support staff:**
+  - Sign in with their **own ID and password**.
+  - See **only the claims assigned to them**.
+  - Work on those claims: internal notes and status changes.
 - **Manager / supervisor:**
-  - Assigns claims and sets their priority
-  - Views the dashboard
-  - Manages staff accounts and settings, such as the category list
+  - Signs in to the CRM.
+  - Sees all claims, including new ones waiting for assignment.
+  - Assigns and reassigns claims, and sets their priority.
+  - Can also add notes and change status, like staff.
+  - Views the dashboard.
+  - Opens the **"Modified" log** from the manager panel.
+  - Manages staff accounts and settings, such as the category list.
 - **Customer:** no login. Submits the web form and receives emails.
 
 ### Workflows
-1. The customer submits a claim through the **web form**. The claim starts as **New** with **Medium** priority, and the overdue clock starts.
-2. The customer receives an **email confirmation with a claim number**.
-3. A manager **manually assigns** the claim to a support staff member and may change its priority.
-4. Staff work the claim: **New → In progress → Resolved**. The customer receives an email when it is Resolved.
+1. The customer clicks a **"Claim" button on the company website**, which opens the app's claim page. They fill in and submit the **web form**. The claim starts as **New** with **Medium** priority, and the overdue clock starts.
+2. The customer receives a **unique claim number** on screen and an **email confirmation with that claim number**.
+3. A manager signs in, sees the new claim, and **manually assigns** it to a support staff member. The manager may change its priority.
+4. The assigned staff member signs in with their own ID and password and sees the claim under their name. Staff work the claim: **New → In progress → Resolved**. The customer receives an email when it is Resolved.
 5. A Resolved claim is **automatically Closed 7 days** after it was resolved.
 6. If the customer reports the problem again within those 7 days, by phone or email outside the system, a staff member moves the claim **back to In progress** by hand. This stops the auto-close timer.
 
@@ -41,6 +49,8 @@
   - **Low:** 7 days
 - A claim is overdue only **after** its limit has passed. For example, a High claim at exactly 24:00:00 is still on time, and anything after that is overdue.
 - New claims default to **Medium** priority until the manager changes it.
+- Resolved and Closed claims are never overdue. A claim moved back to In progress is checked again.
+- Every change in the system is recorded in the **"Modified" log**, which only the manager sees.
 
 ### Data
 - Web form fields:
@@ -80,9 +90,9 @@
 - Hosted on **Google Cloud** (App Engine or Cloud Run, to be chosen in the spec).
 
 ## Open questions
-- Can a manager reassign a claim to another staff member after the first assignment? (Staff reassigning was not selected. Manager reassignment was not discussed.) This affects the assignment screen.
-- Can managers also add notes and change status, or only staff? This affects permissions.
-- Do Resolved and Closed claims count toward the overdue list? (Assumed no, since they are finished. Confirm in the spec.)
+- Which web form fields are required besides email?
+- If a manager changes a claim's priority, is its deadline recalculated?
+- Should the claim page have spam protection (such as a CAPTCHA)?
 
 ## Interview log
 - 2026-12-21 — Topic received: "Customer Claim CRM dashboard banate chai." File created.
@@ -93,3 +103,5 @@
 - 2026-12-21 — Round 5: average resolution time added (resolves the goal vs dashboard gap), manual reopen, Resolved-only status email, and the English + Japanese switch settled.
 - 2026-12-21 — Round 6: Google Cloud hosting and small scale (<50 claims/day, <10 staff) settled.
 - 2026-12-21 — Final review: goal, scope, users and workflow all confirmed. No conflict between features and exclusions. Three minor permission and overdue questions left open for the spec. Status set to Complete.
+- 2026-12-21 — Spec questions settled: manager can reassign, add notes and change status; Resolved and Closed claims are never overdue.
+- 2026-12-22 — User described the full flow: website "Claim" button opens the claim page; staff sign in with their own ID and password and see only claims assigned to them; every change appears in the manager's "Modified" log.
