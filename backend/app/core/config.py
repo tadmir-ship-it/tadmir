@@ -1,0 +1,52 @@
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class DatabaseConfig:
+    host: str
+    port: int
+    user: str
+    password: str
+    database: str
+
+
+@dataclass(frozen=True)
+class MailConfig:
+    host: str
+    port: int
+    sender: str
+
+
+@dataclass(frozen=True)
+class Config:
+    database: DatabaseConfig
+    mail: MailConfig
+    session_secret: str
+    session_cookie_secure: bool
+    turnstile_site_key: str
+    turnstile_secret_key: str
+    public_home_url: str
+
+
+def load_config() -> Config:
+    return Config(
+        database=DatabaseConfig(
+            host=os.environ.get('DB_HOST', '127.0.0.1'),
+            port=int(os.environ.get('DB_PORT', '3306')),
+            # No default account: never fall back to root; DB_USER must come from .env.
+            user=os.environ.get('DB_USER', ''),
+            password=os.environ.get('DB_PASSWORD', ''),
+            database=os.environ.get('DB_NAME', 'claim_crm'),
+        ),
+        mail=MailConfig(
+            host=os.environ.get('SMTP_HOST', 'mailpit'),
+            port=int(os.environ.get('SMTP_PORT', '1025')),
+            sender=os.environ.get('MAIL_FROM', 'Customer Support <support@example.com>'),
+        ),
+        session_secret=os.environ.get('SESSION_SECRET', ''),
+        session_cookie_secure=os.environ.get('SESSION_COOKIE_SECURE', 'false').lower() == 'true',
+        turnstile_site_key=os.environ.get('TURNSTILE_SITE_KEY', ''),
+        turnstile_secret_key=os.environ.get('TURNSTILE_SECRET_KEY', ''),
+        public_home_url=os.environ.get('PUBLIC_HOME_URL', ''),
+    )

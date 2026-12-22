@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+*.log
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+test-results/
+playwright-report/

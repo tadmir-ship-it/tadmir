@@ -1,0 +1,72 @@
+# Project instructions — Customer Claim CRM
+
+## Working scope
+
+The Customer Claim CRM app lives at the repository root (`backend/`, `frontend/`, `phases/`). Other folders (`videos/`, `HOW-TO-USE.md`, `Start Dashboard.bat`) belong to other work: leave them alone.
+
+## Requirements
+
+- Primary source: [artifacts/specs/customer-claim-crm-spec.md](artifacts/specs/customer-claim-crm-spec.md) (v1.3, Japanese; FR-01–FR-21, BR-01–BR-08, NFR-01–NFR-03).
+- Background: [artifacts/requirements/customer-claim-crm-requirements.md](artifacts/requirements/customer-claim-crm-requirements.md).
+- Plan and progress: `phases/phase-N-*.md`.
+- If a missing decision affects behavior, permissions or stored data, ask a focused question.
+
+## Design
+
+Claude Design artifact: https://claude.ai/artifact/3VAG1LCHS2yMWyCY8rom17 (slug `1420cf0b-7100-42f9-ad1d-c688bb418c16`). Read files with the artifact tools, not WebFetch.
+
+| Screen | Artboard |
+|---|---|
+| Dashboard (manager) | `project/Main.dc.html` |
+| Claim list (manager) | `project/ClaimList.dc.html` |
+| Claim detail | `project/ClaimDetail.dc.html` |
+| My claims (staff) | `project/MyClaims.dc.html` |
+| Modified log (manager) | `project/ModifiedLog.dc.html` |
+| Staff & categories (manager) | `project/Settings.dc.html` |
+| Customer web form (public) | `project/ClaimForm.dc.html` |
+| Form submitted (public) | `project/ClaimSubmitted.dc.html` |
+| Sidebar / Topbar (shared) | `project/Sidebar.dc.html`, `project/Topbar.dc.html` |
+
+Look: brand #0A3ECC, background #edf1f7, Meiryo / Noto Sans JP, blue sidebar, white cards, headset logo. No watermark, no animations, no company name (decided by the user's senior). The login screen has no artboard: build it in the same look.
+
+## Stack
+
+Default scaffold from the project-implementation skill (the spec leaves the stack open; hosting is Cloud Run):
+- Backend: Python, FastAPI, SQLAlchemy 2.x, Alembic, PyMySQL (`backend/app/api|models|schemas|services|core`).
+- Frontend: React, Vite, Tailwind CSS (`frontend/`), simple Tailwind styles matching the design.
+- Database: MySQL 8.0 as a Docker Compose service (user's choice, 2026-12-22); Cloud SQL for MySQL in production.
+- Dev mail: Mailpit container (catches all emails, web UI on port 8025).
+- CAPTCHA: Cloudflare Turnstile, using its official test keys during development.
+- Time-based jobs (auto-close BR-06): a job command run every few minutes; locally by a Compose service, on Cloud Run by Cloud Scheduler (set up at deploy time).
+
+## Run
+
+Database: MySQL 8.0 in Docker Compose (service `mysql`, database `claim_crm`, account `claim_crm_app`, host port 127.0.0.1:3307). The password lives only in `.env`.
+
+```sh
+cp .env.example .env              # then type DB_PASSWORD and SEED_PASSWORD; SESSION_SECRET is a random string
+docker compose up -d --build      # mysql, mailpit (http://127.0.0.1:8025), backend (8000), frontend (http://127.0.0.1:3000)
+docker compose run --rm backend alembic upgrade head
+docker compose run --rm backend python -m app.seed
+```
+
+Verified checks:
+- Backend database-free tests: `docker compose -p claimcrm-unit -f compose.test.yml run --rm --no-deps api-tests python -m pytest -q -p no:cacheprovider` then `docker compose -p claimcrm-unit -f compose.test.yml down -v`.
+- Backend MySQL tests: `docker compose -p claimcrm-test -f compose.test.yml up --build --abort-on-container-exit --exit-code-from api-tests` then `docker compose -p claimcrm-test -f compose.test.yml down -v`.
+- Frontend: `npm ci`, `npm run build`, `npm test` in `frontend/`.
+- If Docker Desktop shows "unexpected error" on start: quit it, delete `%LOCALAPPDATA%\Docker\run\dockerInference` and `%LOCALAPPDATA%\docker-secrets-engine\engine.sock`, start it again.
+
+## Security
+
+- Keep credentials, tokens, private keys and session cookies out of source control, logs, chat and generated artifacts. Use placeholders in examples and redact sensitive values from evidence.
+- Use synthetic test data by default. Include personal or customer data in screenshots, fixtures or reports only when explicitly authorized and necessary for the task.
+- Staff may only see and change claims assigned to them; the Modified log, assignment, priority and settings are manager-only. For changes to access rules, verify both an allowed case and a denied case.
+- Confirm the target environment before operations that modify data, deploy services or change public access. Obtain explicit authorization for production changes.
+
+## Verification
+
+Choose build and test commands from the project's configuration once they exist, and record verified commands here. Report the checks run, their results and any gaps.
+
+## Deliverables
+
+Save new documents and reports under `artifacts/`, using the subdirectory defined by the skill. A path supplied by the user takes precedence. Update existing documents in place.

@@ -73,7 +73,8 @@
 - **Dashboard:**
   - Count of claims per status (New / In progress / Resolved / Closed)
   - List of overdue claims, highlighted
-  - Breakdown of claims by category
+  - Breakdown of claims by category (counts all claims in every status, from the start)
+  - Dashboard figures come from the real claim data and are recalculated each time the page is opened or refreshed.
   - Average resolution time (from submission to Resolved)
 - **Staff actions on a claim:**
   - Add an internal note (customers never see it)
@@ -107,3 +108,4 @@
 - 2026-12-21 — Spec questions settled: manager can reassign, add notes and change status; Resolved and Closed claims are never overdue.
 - 2026-12-22 — User described the full flow: website "Claim" button opens the claim page; staff sign in with their own ID and password and see only claims assigned to them; every change appears in the manager's "Modified" log.
 - 2026-12-22 — Open questions closed: required fields stay as designed (name, email, category, description); priority change recalculates the deadline from submission time; CAPTCHA required on the claim page.
+- 2026-12-22 — Dashboard: figures recalculated on page open/refresh; category breakdown counts all claims in every status.

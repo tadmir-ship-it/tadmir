@@ -1,0 +1,33 @@
+// English screen text. Phase 6 adds ja.js with the same keys and the EN / 日本語 switch.
+export default {
+  appName: 'Claim CRM',
+  roles: { manager: 'Manager', staff: 'Support staff' },
+  login: {
+    title: 'Sign in',
+    subtitle: 'Use the ID and password your manager gave you.',
+    loginId: 'ID',
+    password: 'Password',
+    submit: 'Sign in',
+    submitting: 'Signing in…',
+    invalid: 'The ID or password is incorrect.',
+    failed: 'Could not sign in. Please try again.',
+    sessionEnded: 'Your session has ended. Please sign in again.',
+  },
+  menu: {
+    main: 'Main menu',
+    claimsSection: 'CLAIMS',
+    managerSection: 'MANAGER',
+    dashboard: 'Dashboard',
+    claims: 'Claims',
+    myClaims: 'My claims',
+    settings: 'Staff & categories',
+    modifiedLog: 'Modified log',
+    openForm: 'Open customer web form',
+    toggle: 'Toggle menu',
+    close: 'Close menu',
+    account: 'Account menu',
+    signOut: 'Sign out',
+  },
+  comingSoon: 'This screen is built in a later step.',
+  loading: 'Loading…',
+};
