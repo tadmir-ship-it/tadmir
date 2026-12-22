@@ -69,3 +69,64 @@ def test_me_without_or_with_forged_session_is_401(mysql_client, seeded):
     mysql_client.cookies.set(SESSION_COOKIE, 'eyJ1aWQiOjF9.forged')
     response = mysql_client.get('/api/auth/me')
     assert response.status_code == 401 and response.json()['error']['code'] == 'UNAUTHENTICATED'
+
+
+@pytest.mark.mysql
+def test_login_accounts_list_only_active_names_and_ids(mysql_client, seeded):
+    rows = mysql_client.get('/api/auth/accounts').json()
+    assert [r['login_id'] for r in rows] == ['manager', 'ken.watanabe']  # manager first; inactive aya left out
+    assert all(set(r) == {'name', 'login_id', 'role'} for r in rows)  # no email, no password data
+    # Knowing the ID is not enough: a wrong password is still refused.
+    assert mysql_client.post('/api/auth/login', json={'login_id': 'ken.watanabe', 'password': 'wrong-password'}).status_code == 401
+
+
+def wrong(client, login_id='ken.watanabe'):
+    return client.post('/api/auth/login', json={'login_id': login_id, 'password': 'wrong-password'})
+
+
+@pytest.mark.mysql
+def test_three_wrong_passwords_lock_the_id_for_3_minutes(mysql_client, mysql_connection, seeded, monkeypatch):
+    from datetime import datetime, timedelta
+    from app.api import auth
+    start = datetime(2026, 12, 22, 3, 0, 0)
+    monkeypatch.setattr(auth, 'utc_now', lambda: start)
+    assert [wrong(mysql_client).status_code for _ in range(2)] == [401] * 2
+    third = wrong(mysql_client)
+    assert third.status_code == 429 and third.json()['error']['code'] == 'LOGIN_LOCKED'
+    # While locked even the right password is refused; other IDs are not affected.
+    right = {'login_id': 'ken.watanabe', 'password': PASSWORD}
+    assert mysql_client.post('/api/auth/login', json=right).status_code == 429
+    assert mysql_client.post('/api/auth/login', json={'login_id': 'manager', 'password': PASSWORD}).status_code == 200
+    # Still locked just before 3 minutes; after 3 minutes the right password works and the count starts again.
+    monkeypatch.setattr(auth, 'utc_now', lambda: start + timedelta(minutes=2, seconds=59))
+    assert mysql_client.post('/api/auth/login', json=right).status_code == 429
+    monkeypatch.setattr(auth, 'utc_now', lambda: start + timedelta(minutes=3, seconds=1))
+    assert mysql_client.post('/api/auth/login', json=right).status_code == 200
+    with Session(bind=mysql_connection, join_transaction_mode='create_savepoint') as db:
+        ken = db.scalar(select(User).where(User.login_id == 'ken.watanabe'))
+        assert ken.failed_logins == 0 and ken.locked_until is None
+
+
+@pytest.mark.mysql
+def test_a_correct_sign_in_clears_the_count(mysql_client, seeded):
+    right = {'login_id': 'ken.watanabe', 'password': PASSWORD}
+    for _ in range(2):
+        wrong(mysql_client)
+    assert mysql_client.post('/api/auth/login', json=right).status_code == 200
+    assert [wrong(mysql_client).status_code for _ in range(2)] == [401] * 2  # counting from zero again
+
+
+@pytest.mark.mysql
+def test_a_manager_password_reset_lifts_the_lock(mysql_client, seeded):
+    for _ in range(3):
+        wrong(mysql_client)
+    assert mysql_client.post('/api/auth/login', json={'login_id': 'manager', 'password': PASSWORD}).status_code == 200
+    ken = next(s for s in mysql_client.get('/api/staff').json() if s['login_id'] == 'ken.watanabe')
+    edit = {'name': ken['name'], 'email': ken['email'], 'login_id': 'ken.watanabe', 'is_active': True, 'password': 'new-password-456'}
+    assert mysql_client.put(f"/api/staff/{ken['id']}", json=edit).status_code == 200
+    assert mysql_client.post('/api/auth/login', json={'login_id': 'ken.watanabe', 'password': 'new-password-456'}).status_code == 200
+
+
+@pytest.mark.mysql
+def test_unknown_ids_are_never_locked(mysql_client, seeded):
+    assert {wrong(mysql_client, 'nobody').status_code for _ in range(6)} == {401}

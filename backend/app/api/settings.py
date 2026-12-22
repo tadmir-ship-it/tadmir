@@ -138,6 +138,7 @@ def edit_staff(staff_id: int, data: StaffUpdate, user: User = Depends(require_ma
     staff.name, staff.email, staff.login_id, staff.is_active = data.name, data.email, data.login_id, data.is_active
     if data.password:
         staff.password_hash = hash_password(data.password)  # also ends this person's open sessions
+        staff.failed_logins, staff.locked_until = 0, None  # a new password also lifts a sign-in lock
     change_log.record(db, actor=user, actor_type='user', target_type='user', target_id=staff.id,
                       change_type='staff_account', before=before_name, after=staff.name,
                       summary=f'Edited staff account {staff.name}: ' + ', '.join(changes))

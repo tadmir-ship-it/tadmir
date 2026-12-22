@@ -28,6 +28,9 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254))
     role: Mapped[str] = mapped_column(Enum(*ROLES, name='user_role'))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default='1')
+    # Sign-in limit: wrong passwords in a row, and until when (UTC) the ID is locked.
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 

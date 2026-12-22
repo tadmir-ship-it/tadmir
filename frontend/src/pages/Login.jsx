@@ -1,8 +1,9 @@
 import { Headset } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { homePath, useAuth } from '../auth.jsx';
 import t from '../i18n/index.js';
+import AccountPicker from '../components/AccountPicker.jsx';
 import LanguageToggle from '../components/LanguageToggle.jsx';
 
 export default function Login() {
@@ -11,6 +12,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const passwordRef = useRef(null);
 
   if (user) return <Navigate to={homePath(user)} replace />;
 
@@ -21,7 +23,7 @@ export default function Login() {
     try {
       await login(loginId.trim(), password);
     } catch (err) {
-      setError(err.status === 401 || err.status === 422 ? 'invalid' : 'failed');
+      setError(err.status === 429 ? 'locked' : err.status === 401 || err.status === 422 ? 'invalid' : 'failed');
       setPassword('');
     } finally {
       setBusy(false);
@@ -49,15 +51,14 @@ export default function Login() {
           {error && (
             <p role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">{t.login[error]}</p>
           )}
-          <label className="flex flex-col gap-1 text-sm font-bold text-gray-700">
-            {t.login.loginId}
-            <input value={loginId} onChange={(e) => setLoginId(e.target.value)} autoComplete="username" required
-              autoCapitalize="none" spellCheck="false"
-              className="h-11 rounded-lg border border-gray-300 px-3 font-normal text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand" />
-          </label>
+          <div className="flex flex-col gap-1 text-sm font-bold text-gray-700">
+            <label htmlFor="login-id">{t.login.loginId}</label>
+            <AccountPicker id="login-id" value={loginId} onChange={setLoginId} onPicked={() => passwordRef.current?.focus()}
+              inputClass="h-11 rounded-lg border border-gray-300 px-3 font-normal text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand" />
+          </div>
           <label className="flex flex-col gap-1 text-sm font-bold text-gray-700">
             {t.login.password}
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required
+            <input ref={passwordRef} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required
               className="h-11 rounded-lg border border-gray-300 px-3 font-normal text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand" />
           </label>
           <button type="submit" disabled={busy || !loginId.trim() || !password}
