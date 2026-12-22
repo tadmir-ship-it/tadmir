@@ -5,19 +5,12 @@ import t from './i18n/en.js';
 import ClaimDetail from './pages/ClaimDetail.jsx';
 import ClaimForm from './pages/ClaimForm.jsx';
 import ClaimList from './pages/ClaimList.jsx';
+import Dashboard from './pages/Dashboard.jsx';
 import ClaimSubmitted from './pages/ClaimSubmitted.jsx';
 import Login from './pages/Login.jsx';
+import ModifiedLog from './pages/ModifiedLog.jsx';
 import MyClaims from './pages/MyClaims.jsx';
-
-// Placeholder for screens built in later phases (Phases 2–5).
-function ComingSoon({ title }) {
-  return (
-    <section>
-      <h1 className="text-[22px] font-bold">{title}</h1>
-      <p className="mt-1 text-sm text-gray-600">{t.comingSoon}</p>
-    </section>
-  );
-}
+import Settings from './pages/Settings.jsx';
 
 function RequireUser({ role }) {
   const { user, checking } = useAuth();
@@ -43,10 +36,10 @@ export default function App() {
         {/* Both roles: staff get 404 from the API for claims not assigned to them. */}
         <Route element={<Layout crumb={t.menu.claims} />}><Route path="/claims/:id" element={<ClaimDetail />} /></Route>
         <Route element={<RequireUser role="manager" />}>
-          <Route element={<Layout crumb={t.menu.dashboard} />}><Route path="/dashboard" element={<ComingSoon title={t.menu.dashboard} />} /></Route>
+          <Route element={<Layout crumb={t.menu.dashboard} />}><Route path="/dashboard" element={<Dashboard />} /></Route>
           <Route element={<Layout crumb={t.menu.claims} />}><Route path="/claims" element={<ClaimList />} /></Route>
-          <Route element={<Layout crumb={t.menu.settings} />}><Route path="/settings" element={<ComingSoon title={t.menu.settings} />} /></Route>
-          <Route element={<Layout crumb={t.menu.modifiedLog} />}><Route path="/modified-log" element={<ComingSoon title={t.menu.modifiedLog} />} /></Route>
+          <Route element={<Layout crumb={t.menu.settings} />}><Route path="/settings" element={<Settings />} /></Route>
+          <Route element={<Layout crumb={t.menu.modifiedLog} />}><Route path="/modified-log" element={<ModifiedLog />} /></Route>
         </Route>
         <Route element={<RequireUser role="staff" />}>
           <Route element={<Layout crumb={t.menu.myClaims} />}><Route path="/my-claims" element={<MyClaims />} /></Route>

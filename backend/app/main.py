@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api import auth, claims, health, public
+from .api import auth, change_logs, claims, dashboard, health, public, settings
 from .core.errors import ApiError, error_response, validation_error
 
 
@@ -22,7 +22,7 @@ def create_app() -> FastAPI:
         code = 'NOT_FOUND' if error.status_code == 404 else 'HTTP_ERROR'
         return error_response(ApiError(error.status_code, code, str(error.detail)))
 
-    for module in (health, auth, public, claims):
+    for module in (health, auth, public, claims, dashboard, settings, change_logs):
         app.include_router(module.router, prefix='/api')
     return app
 

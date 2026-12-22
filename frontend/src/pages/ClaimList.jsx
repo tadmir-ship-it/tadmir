@@ -123,7 +123,7 @@ export default function ClaimList() {
           })}
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[880px] border-separate border-spacing-0 text-sm text-left">
             <thead>
               <tr className="bg-slate-100 text-slate-600 text-xs">
