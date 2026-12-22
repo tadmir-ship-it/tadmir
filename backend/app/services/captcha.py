@@ -1,14 +1,14 @@
-"""Cloudflare Turnstile check on the server (NFR-03)."""
+"""Google reCAPTCHA v2 check on the server (NFR-03)."""
 import logging
 
 import httpx
 
-VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify'
 log = logging.getLogger(__name__)
 
 
 def verify_captcha(secret: str, token: str, remote_ip: str | None = None) -> bool:
-    """True only when Cloudflare confirms the token. Any error counts as a failed check."""
+    """True only when Google confirms the token. Any error counts as a failed check."""
     if not secret or not token:
         return False
     data = {'secret': secret, 'response': token}

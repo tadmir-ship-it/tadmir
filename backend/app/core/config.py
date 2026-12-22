@@ -25,8 +25,8 @@ class Config:
     mail: MailConfig
     session_secret: str
     session_cookie_secure: bool
-    turnstile_site_key: str
-    turnstile_secret_key: str
+    recaptcha_site_key: str
+    recaptcha_secret_key: str
     public_home_url: str
 
 
@@ -48,7 +48,7 @@ def load_config() -> Config:
         ),
         session_secret=os.environ.get('SESSION_SECRET', ''),
         session_cookie_secure=os.environ.get('SESSION_COOKIE_SECURE', 'false').lower() == 'true',
-        turnstile_site_key=os.environ.get('TURNSTILE_SITE_KEY', ''),
-        turnstile_secret_key=os.environ.get('TURNSTILE_SECRET_KEY', ''),
+        recaptcha_site_key=os.environ.get('RECAPTCHA_SITE_KEY', ''),
+        recaptcha_secret_key=os.environ.get('RECAPTCHA_SECRET_KEY', ''),
         public_home_url=os.environ.get('PUBLIC_HOME_URL', ''),
     )

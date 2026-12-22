@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PublicLayout from '../components/PublicLayout.jsx';
-import Turnstile from '../components/Turnstile.jsx';
+import Recaptcha from '../components/Recaptcha.jsx';
 import t, { categoryName, getLanguage } from '../i18n/index.js';
 import { request } from '../services/api.js';
 import { validateClaimValues } from '../services/claimRules.js';
@@ -35,7 +35,7 @@ function Field({ label, required, hint, error, className = '', children }) {
 }
 
 export function usePublicConfig() {
-  const [config, setConfig] = useState({ turnstile_site_key: '', home_url: '' });
+  const [config, setConfig] = useState({ recaptcha_site_key: '', home_url: '' });
   useEffect(() => { request('/public/config').then(setConfig).catch(() => {}); }, []);
   return config;
 }
@@ -152,7 +152,7 @@ export default function ClaimForm() {
 
           <div id="field-captcha" tabIndex={-1} className="pt-[22px] border-t border-gray-200 flex flex-col gap-2 focus:outline-none">
             <span className="font-bold text-gray-700">{f.spamCheck} <span className="font-normal text-red-700">{f.required}</span></span>
-            <Turnstile siteKey={config.turnstile_site_key} onToken={(value) => { setToken(value); if (value) setErrors((e) => ({ ...e, captcha: undefined })); }}
+            <Recaptcha siteKey={config.recaptcha_site_key} onToken={(value) => { setToken(value); if (value) setErrors((e) => ({ ...e, captcha: undefined })); }}
               onLoadError={() => setFormError('errors.captchaLoad')} resetKey={captchaReset} />
             {errors.captcha && <span className="text-sm text-red-700">{say(errors.captcha)}</span>}
           </div>

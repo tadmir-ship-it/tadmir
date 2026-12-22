@@ -36,7 +36,7 @@ Default scaffold from the project-implementation skill (the spec leaves the stac
 - Frontend: React, Vite, Tailwind CSS (`frontend/`), simple Tailwind styles matching the design.
 - Database: MySQL 8.0 as a Docker Compose service (user's choice, 2026-12-22); Cloud SQL for MySQL in production.
 - Dev mail: Mailpit container (catches all emails, web UI on port 8025).
-- CAPTCHA: Cloudflare Turnstile, using its official test keys during development.
+- CAPTCHA: Google reCAPTCHA v2 (checkbox), using Google's official test keys during development (user's choice, 2026-12-22; replaced Cloudflare Turnstile).
 - Time-based jobs (auto-close BR-06): a job command run every few minutes; locally by a Compose service, on Cloud Run by Cloud Scheduler (set up at deploy time).
 
 ## Run
@@ -62,7 +62,7 @@ Verified checks:
 
 Project `sateraito-n8n` (shared with n8n on Compute Engine: leave n8n alone), region `asia-northeast1`. Use `gcloud.cmd` in PowerShell (script policy blocks `gcloud.ps1`).
 - Service `claim-crm` (one container: nginx + FastAPI), runtime account `claim-crm-run`, Cloud SQL `claim-crm-db` (database `claim_crm`, user `claim_crm_app`) through `DB_SOCKET=/cloudsql/sateraito-n8n:asia-northeast1:claim-crm-db`.
-- Secrets (Secret Manager): `claim-crm-db-password`, `claim-crm-db-root-password`, `claim-crm-session-secret`, `claim-crm-manager-initial-password`.
+- Secrets (Secret Manager): `claim-crm-db-password`, `claim-crm-db-root-password`, `claim-crm-session-secret`, `claim-crm-manager-initial-password`, `claim-crm-recaptcha-secret` (reCAPTCHA secret key; the site key is the plain env var `RECAPTCHA_SITE_KEY`).
 - Jobs: `claim-crm-migrate` (`alembic upgrade head`), `claim-crm-seed` (manager only, `SEED_SAMPLE_STAFF=false`), `claim-crm-auto-close` started every 5 minutes by Cloud Scheduler `claim-crm-auto-close-every-5-min` (account `claim-crm-scheduler`).
 - Build: `sh deploy/cloudrun/build.sh asia-northeast1-docker.pkg.dev/sateraito-n8n/claim-crm/app:TAG` (current code, never ignored files), push, then point the service and the three jobs at the new image; run `claim-crm-migrate` before the service when a release adds a migration.
 - Email is off (`SMTP_HOST` empty) until a mail service is chosen.

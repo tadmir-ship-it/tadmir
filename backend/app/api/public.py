@@ -54,7 +54,7 @@ class ClaimCreated(BaseModel):
 @router.get('/config')
 def public_config() -> dict:
     config = load_config()
-    return {'turnstile_site_key': config.turnstile_site_key, 'home_url': config.public_home_url}
+    return {'recaptcha_site_key': config.recaptcha_site_key, 'home_url': config.public_home_url}
 
 
 @router.get('/categories')
@@ -72,7 +72,7 @@ def submit_claim(data: ClaimIn, request: Request, background: BackgroundTasks,
                        [{'field': 'category_id', 'type': 'invalid', 'message': 'Choose a category.'}])
     config = load_config()
     client_ip = request.client.host if request.client else None
-    if not verify_captcha(config.turnstile_secret_key, data.captcha_token, client_ip):
+    if not verify_captcha(config.recaptcha_secret_key, data.captcha_token, client_ip):
         raise ApiError(400, 'CAPTCHA_FAILED', 'Please complete the spam check and try again.')
 
     claim = create_claim(db, name=data.name, email=data.email, phone=data.phone, category_id=category.id,
