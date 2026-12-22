@@ -8,6 +8,9 @@ from .config import DatabaseConfig, load_config
 
 
 def database_url(database: DatabaseConfig) -> URL:
+    if database.socket:  # Cloud SQL connector socket on Cloud Run
+        return URL.create('mysql+pymysql', username=database.user, password=database.password,
+                          database=database.database, query={'charset': 'utf8mb4', 'unix_socket': database.socket})
     return URL.create('mysql+pymysql', username=database.user, password=database.password, host=database.host,
                       port=database.port, database=database.database, query={'charset': 'utf8mb4'})
 

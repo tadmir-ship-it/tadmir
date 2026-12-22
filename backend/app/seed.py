@@ -1,6 +1,7 @@
 """Create the first manager, two sample staff accounts and the default categories.
 
 Run: docker compose run --rm backend python -m app.seed
+Production: SEED_SAMPLE_STAFF=false creates only the manager and the categories.
 Safe to run more than once: existing records are left as they are.
 Temporary (Phase 1): Phase 5 adds screens to manage staff and categories (FR-18, FR-19).
 """
@@ -23,13 +24,15 @@ DEFAULT_CATEGORIES = [
 ]
 
 
-def seed(db: Session, password: str, manager_login: str, manager_name: str, manager_email: str) -> dict:
+def seed(db: Session, password: str, manager_login: str, manager_name: str, manager_email: str,
+         sample_staff: bool = True) -> dict:
     created = {'users': 0, 'categories': 0}
-    accounts = [
-        (manager_login, manager_name, manager_email, 'manager'),
-        ('ken.watanabe', 'Ken Watanabe', 'ken.watanabe@example.com', 'staff'),
-        ('aya.kobayashi', 'Aya Kobayashi', 'aya.kobayashi@example.com', 'staff'),
-    ]
+    accounts = [(manager_login, manager_name, manager_email, 'manager')]
+    if sample_staff:
+        accounts += [
+            ('ken.watanabe', 'Ken Watanabe', 'ken.watanabe@example.com', 'staff'),
+            ('aya.kobayashi', 'Aya Kobayashi', 'aya.kobayashi@example.com', 'staff'),
+        ]
     for login_id, name, email, role in accounts:
         if db.scalar(select(User.id).where(User.login_id == login_id)) is None:
             db.add(User(login_id=login_id, name=name, email=email, role=role, password_hash=hash_password(password)))
@@ -50,7 +53,8 @@ def main() -> int:
     with _session_factory()() as db:
         created = seed(db, password, os.environ.get('SEED_MANAGER_LOGIN', 'manager'),
                        os.environ.get('SEED_MANAGER_NAME', 'Manager'),
-                       os.environ.get('SEED_MANAGER_EMAIL', 'manager@example.com'))
+                       os.environ.get('SEED_MANAGER_EMAIL', 'manager@example.com'),
+                       sample_staff=os.environ.get('SEED_SAMPLE_STAFF', 'true').lower() != 'false')
     print(f"Seed done: {created['users']} new accounts, {created['categories']} new categories.")
     return 0
 

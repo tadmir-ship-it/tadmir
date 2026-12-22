@@ -29,3 +29,20 @@ def test_quantity_accepts_zero_and_rejects_negative_values():
     assert ItemIn(name='sample', quantity=0).quantity == 0
     with pytest.raises(ValidationError):
         ItemIn(name='sample', quantity=-1)
+
+
+def test_cloud_sql_socket_url():
+    from app.core.config import DatabaseConfig
+    from app.core.database import database_url
+    url = database_url(DatabaseConfig(host='127.0.0.1', port=3306, user='app', password='x', database='claim_crm',
+                                      socket='/cloudsql/proj:asia-northeast1:db'))
+    assert url.host is None and url.query['unix_socket'] == '/cloudsql/proj:asia-northeast1:db'
+    assert database_url(DatabaseConfig('db', 3306, 'app', 'x', 'claim_crm')).host == 'db'
+
+
+def test_email_off_sends_nothing(monkeypatch):
+    import smtplib
+    from app.core.config import MailConfig
+    from app.services.mail import send_mail
+    monkeypatch.setattr(smtplib, 'SMTP', lambda *a, **k: (_ for _ in ()).throw(AssertionError('no SMTP when email is off')))
+    assert send_mail(MailConfig(host='', port=25, sender='s@example.com'), 'c@example.com', 'Subject', 'Body') is False

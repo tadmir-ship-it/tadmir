@@ -9,6 +9,7 @@ class DatabaseConfig:
     user: str
     password: str
     database: str
+    socket: str = ''  # Cloud Run: /cloudsql/PROJECT:REGION:INSTANCE (used instead of host and port)
 
 
 @dataclass(frozen=True)
@@ -38,9 +39,10 @@ def load_config() -> Config:
             user=os.environ.get('DB_USER', ''),
             password=os.environ.get('DB_PASSWORD', ''),
             database=os.environ.get('DB_NAME', 'claim_crm'),
+            socket=os.environ.get('DB_SOCKET', ''),
         ),
         mail=MailConfig(
-            host=os.environ.get('SMTP_HOST', 'mailpit'),
+            host=os.environ.get('SMTP_HOST', 'mailpit'),  # empty = email off (nothing is sent)
             port=int(os.environ.get('SMTP_PORT', '1025')),
             sender=os.environ.get('MAIL_FROM', 'Customer Support <support@example.com>'),
         ),

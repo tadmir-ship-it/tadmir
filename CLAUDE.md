@@ -58,6 +58,15 @@ Verified checks:
 - Frontend: `npm ci`, `npm run build`, `npm test` in `frontend/`.
 - If Docker Desktop shows "unexpected error" on start: quit it, delete `%LOCALAPPDATA%\Docker\run\dockerInference` and `%LOCALAPPDATA%\docker-secrets-engine\engine.sock`, start it again.
 
+## Cloud Run (production)
+
+Project `sateraito-n8n` (shared with n8n on Compute Engine: leave n8n alone), region `asia-northeast1`. Use `gcloud.cmd` in PowerShell (script policy blocks `gcloud.ps1`).
+- Service `claim-crm` (one container: nginx + FastAPI), runtime account `claim-crm-run`, Cloud SQL `claim-crm-db` (database `claim_crm`, user `claim_crm_app`) through `DB_SOCKET=/cloudsql/sateraito-n8n:asia-northeast1:claim-crm-db`.
+- Secrets (Secret Manager): `claim-crm-db-password`, `claim-crm-db-root-password`, `claim-crm-session-secret`, `claim-crm-manager-initial-password`.
+- Jobs: `claim-crm-migrate` (`alembic upgrade head`), `claim-crm-seed` (manager only, `SEED_SAMPLE_STAFF=false`), `claim-crm-auto-close` started every 5 minutes by Cloud Scheduler `claim-crm-auto-close-every-5-min` (account `claim-crm-scheduler`).
+- Build: `sh deploy/cloudrun/build.sh asia-northeast1-docker.pkg.dev/sateraito-n8n/claim-crm/app:TAG` (current code, never ignored files), push, then point the service and the three jobs at the new image; run `claim-crm-migrate` before the service when a release adds a migration.
+- Email is off (`SMTP_HOST` empty) until a mail service is chosen.
+
 ## Security
 
 - Keep credentials, tokens, private keys and session cookies out of source control, logs, chat and generated artifacts. Use placeholders in examples and redact sensitive values from evidence.

@@ -130,3 +130,10 @@ def test_a_manager_password_reset_lifts_the_lock(mysql_client, seeded):
 @pytest.mark.mysql
 def test_unknown_ids_are_never_locked(mysql_client, seeded):
     assert {wrong(mysql_client, 'nobody').status_code for _ in range(6)} == {401}
+
+
+@pytest.mark.mysql
+def test_seed_without_sample_staff_creates_only_the_manager(mysql_connection):
+    with Session(bind=mysql_connection, join_transaction_mode='create_savepoint') as db:
+        assert seed(db, PASSWORD, 'manager', 'M', 'm@example.com', sample_staff=False) == {'users': 1, 'categories': 5}
+        assert [u.login_id for u in db.scalars(select(User))] == ['manager']

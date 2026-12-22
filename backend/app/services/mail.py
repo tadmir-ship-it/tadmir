@@ -9,6 +9,10 @@ log = logging.getLogger(__name__)
 
 
 def send_mail(config: MailConfig, to: str, subject: str, body: str) -> bool:
+    if not config.host:
+        # Email off (SMTP_HOST empty), e.g. before a mail service is chosen: the claim is still saved.
+        log.info('Email off: "%s" was not sent', subject)
+        return False
     message = EmailMessage()
     message['From'] = config.sender
     message['To'] = to
