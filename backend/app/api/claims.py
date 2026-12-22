@@ -6,24 +6,27 @@ else's claim gets 404, so the API does not reveal that the claim exists.
 from datetime import datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from ..core.config import load_config
 from ..core.database import get_db
 from ..core.errors import ApiError
 from ..models import ChangeLog, Claim, ClaimNote, User
 from ..services import change_log
 from ..services.claims import utc_now
 from ..services.deadlines import OPEN_STATUSES, auto_close_at, due_at, is_overdue
+from ..services.mail import resolution_email, send_mail
+from ..services.status import MANUAL_MOVES, STATUS_LABELS, apply_status, can_move
 from .deps import current_user, require_manager
 
 router = APIRouter()
 
 PAGE_SIZE = 20
 PRIORITY_LABELS = {'high': 'High', 'medium': 'Medium', 'low': 'Low'}
-TABS = ('open', 'new', 'in_progress', 'resolved', 'closed', 'overdue')
+TABS = ('open', 'new', 'in_progress', 'resolved', 'closed', 'overdue', 'active')
 
 
 def iso(value: datetime | None) -> str | None:
@@ -52,6 +55,7 @@ class ClaimRow(BaseModel):
     due_at: str
     overdue: bool
     auto_close_at: str | None
+    next_statuses: list[str]
 
 
 def claim_row(claim: Claim, now: datetime) -> ClaimRow:
@@ -61,6 +65,7 @@ def claim_row(claim: Claim, now: datetime) -> ClaimRow:
         assignee=person(claim.assignee), submitted_at=iso(claim.submitted_at), due_at=iso(claim.due_at),
         overdue=is_overdue(claim.status, claim.due_at, now),
         auto_close_at=iso(auto_close_at(claim.resolved_at)) if claim.status == 'resolved' else None,
+        next_statuses=list(MANUAL_MOVES[claim.status]),
     )
 
 
@@ -74,6 +79,8 @@ def visible_claims(user: User) -> Select:
 def tab_condition(tab: str, now: datetime):
     if tab == 'open':
         return Claim.status.in_(OPEN_STATUSES)
+    if tab == 'active':  # everything not yet closed: the staff "My claims" list
+        return Claim.status != 'closed'
     if tab == 'overdue':
         return and_(Claim.status.in_(OPEN_STATUSES), Claim.due_at < now)
     return Claim.status == tab
@@ -88,7 +95,7 @@ def load_visible_claim(db: Session, user: User, claim_id: int) -> Claim:
 
 @router.get('/claims')
 def list_claims(
-    tab: Literal['open', 'new', 'in_progress', 'resolved', 'closed', 'overdue'] = 'open',
+    tab: Literal['open', 'new', 'in_progress', 'resolved', 'closed', 'overdue', 'active'] = 'open',
     q: str = Query(default='', max_length=100),
     priority: Literal['high', 'medium', 'low'] | None = None,
     category_id: int | None = None,
@@ -194,5 +201,57 @@ def set_priority(claim_id: int, data: PriorityIn, user: User = Depends(require_m
     change_log.record(db, actor=user, actor_type='user', target_type='claim', target_id=claim.id,
                       change_type='priority', before=PRIORITY_LABELS[before], after=PRIORITY_LABELS[data.priority],
                       summary=f'{claim.claim_number}: priority {PRIORITY_LABELS[before]} → {PRIORITY_LABELS[data.priority]}')
+    db.commit()
+    return claim_detail(claim.id, user, db)
+
+
+class StatusIn(BaseModel):
+    status: Literal['new', 'in_progress', 'resolved', 'closed']
+
+
+class NoteIn(BaseModel):
+    body: str = Field(max_length=5000)
+
+    @field_validator('body')
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError('Write a note first.')
+        return value
+
+
+@router.patch('/claims/{claim_id}/status')
+def set_status(claim_id: int, data: StatusIn, background: BackgroundTasks, user: User = Depends(current_user),
+               db: Session = Depends(get_db)) -> dict:
+    """Manager or the assigned staff member (others get 404). One resolution email per move to Resolved."""
+    claim = load_visible_claim(db, user, claim_id)
+    if claim.status == data.status:
+        return claim_detail(claim.id, user, db)
+    if not can_move(claim.status, data.status):
+        raise ApiError(422, 'INVALID_STATUS', f'A {STATUS_LABELS[claim.status]} claim cannot move to {STATUS_LABELS[data.status]}.',
+                       [{'field': 'status', 'type': 'invalid', 'message': 'This status change is not allowed.'}])
+    before = claim.status
+    apply_status(claim, data.status, utc_now())
+    change_log.record(db, actor=user, actor_type='user', target_type='claim', target_id=claim.id, change_type='status',
+                      before=STATUS_LABELS[before], after=STATUS_LABELS[data.status],
+                      summary=f'{claim.claim_number}: {STATUS_LABELS[before]} → {STATUS_LABELS[data.status]}')
+    db.commit()
+    if data.status == 'resolved':
+        subject, body = resolution_email(claim.claim_number, claim.customer_name)
+        background.add_task(send_mail, load_config().mail, claim.customer_email, subject, body)
+    return claim_detail(claim.id, user, db)
+
+
+@router.post('/claims/{claim_id}/notes', status_code=201)
+def add_note(claim_id: int, data: NoteIn, user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    """Internal note by the manager or the assigned staff member. Notes never reach customers."""
+    claim = load_visible_claim(db, user, claim_id)
+    note = ClaimNote(claim_id=claim.id, author_id=user.id, body=data.body, created_at=utc_now())
+    db.add(note)
+    db.flush()
+    preview = data.body if len(data.body) <= 80 else data.body[:79] + '…'
+    change_log.record(db, actor=user, actor_type='user', target_type='claim', target_id=claim.id, change_type='note',
+                      after=preview, summary=f'{claim.claim_number}: note added — {preview}')
     db.commit()
     return claim_detail(claim.id, user, db)

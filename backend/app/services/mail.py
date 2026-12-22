@@ -36,3 +36,16 @@ def confirmation_email(claim_number: str, customer_name: str) -> tuple[str, str]
         'Customer Support\n'
     )
     return subject, body
+
+
+def resolution_email(claim_number: str, customer_name: str) -> tuple[str, str]:
+    """Subject and body of the email sent when a claim becomes Resolved (FR-10). Never includes internal notes."""
+    subject = f'Your claim {claim_number} has been resolved'
+    body = (
+        f'Dear {customer_name},\n\n'
+        f'Our support team has resolved your claim {claim_number}.\n\n'
+        'If the problem is not solved, please reply within 7 days and quote your claim number '
+        'so we can look into it again.\n\n'
+        'Customer Support\n'
+    )
+    return subject, body

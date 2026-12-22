@@ -139,16 +139,40 @@ export default {
     saving: 'Saving…',
     saved: 'Changes saved.',
     saveFailed: 'We could not save the changes. Please try again.',
+    statusNotAllowed: 'This status change is not allowed. Reload the page to see the current status.',
+    closedNote: 'Closed claims cannot be changed.',
+    markResolved: 'Mark as Resolved',
+    resolvedBanner: (date) => `Marked as Resolved. The customer gets a "resolved" email, and the claim closes automatically on ${date} unless it is moved back to In progress.`,
+    addNote: 'Add a note',
+    addNoteButton: 'Add note',
+    notePlaceholder: 'Write what you did or found…',
+    noteEmpty: 'Write a note first.',
+    noteFailed: 'We could not add the note. Please try again.',
     deadline: 'Deadline',
     dueText: (date, priority, limit) => `Due ${date} (${priority}: ${limit} from submission)`,
     history: 'History',
     historyLabel: { new_claim: 'Submitted', assignment: 'Assigned', priority: 'Priority', status: 'Status', note: 'Note' },
     historyText: (h) => {
       if (h.change_type === 'new_claim') return 'through the web form';
+      if (h.change_type === 'note') return 'added';
+      if (h.change_type === 'status' && h.actor_type === 'system') return `${h.before} → ${h.after} (auto-close)`;
       if (h.change_type === 'assignment') return h.before ? `${h.before} → ${h.after}` : `to ${h.after}`;
       if (h.before || h.after) return `${h.before ?? ''} → ${h.after ?? ''}`;
       return '';
     },
+  },
+  myClaims: {
+    title: 'My claims',
+    subtitle: (name) => `Claims assigned to you, ${name}. You only see your own claims.`,
+    cards: { new: 'New to me', in_progress: 'In progress', overdue: 'Overdue', resolved: 'Resolved' },
+    tableTitle: 'Assigned to me',
+    tableHelp: "Change the status here when you start or finish a claim. Every change goes to the manager's Modified log.",
+    statusOf: (number) => `Status of ${number}`,
+    empty: 'No claims are assigned to you right now.',
+    saved: (number, status) => `${number} is now ${status}.`,
+    resolvedSaved: (number) => `${number} is now Resolved. The customer gets a "resolved" email.`,
+    failed: (number) => `We could not change the status of ${number}. Please try again.`,
+    footnote: 'Resolved claims close automatically after 7 days. Move a claim back to In progress if the customer reports the problem again.',
   },
   loading: 'Loading…',
 };

@@ -133,15 +133,6 @@ export default function ClaimList() {
               </tr>
             </thead>
             <tbody>
-              {!data && !error && <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">{t.loading}</td></tr>}
-              {error && (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-red-700">
-                  {error} <button type="button" onClick={() => setReload((n) => n + 1)} className="underline font-bold">{c.retry}</button>
-                </td></tr>
-              )}
-              {data && !error && data.items.length === 0 && (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">{c.empty}</td></tr>
-              )}
               {data && !error && data.items.map((row) => (
                 <tr key={row.id} className={row.overdue ? 'bg-[#fff7f7]' : ''}>
                   <th scope="row" className="px-4 py-3 border-b border-gray-100 font-medium whitespace-nowrap">
@@ -161,6 +152,13 @@ export default function ClaimList() {
             </tbody>
           </table>
         </div>
+        {!data && !error && <p className="px-4 py-8 text-center text-sm text-gray-500">{t.loading}</p>}
+        {error && (
+          <p role="alert" className="px-4 py-8 text-center text-sm text-red-700">
+            {error} <button type="button" onClick={() => setReload((n) => n + 1)} className="underline font-bold">{c.retry}</button>
+          </p>
+        )}
+        {data && !error && data.items.length === 0 && <p className="px-4 py-8 text-center text-sm text-gray-500">{c.empty}</p>}
 
         <footer className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-gray-200 text-[13px] text-gray-600">
           <span>{data ? c.showing(first, last, data.total, c.tabs[tab].toLowerCase()) : ''}</span>

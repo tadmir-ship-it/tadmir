@@ -7,6 +7,7 @@ import ClaimForm from './pages/ClaimForm.jsx';
 import ClaimList from './pages/ClaimList.jsx';
 import ClaimSubmitted from './pages/ClaimSubmitted.jsx';
 import Login from './pages/Login.jsx';
+import MyClaims from './pages/MyClaims.jsx';
 
 // Placeholder for screens built in later phases (Phases 2–5).
 function ComingSoon({ title }) {
@@ -48,7 +49,7 @@ export default function App() {
           <Route element={<Layout crumb={t.menu.modifiedLog} />}><Route path="/modified-log" element={<ComingSoon title={t.menu.modifiedLog} />} /></Route>
         </Route>
         <Route element={<RequireUser role="staff" />}>
-          <Route element={<Layout crumb={t.menu.myClaims} />}><Route path="/my-claims" element={<ComingSoon title={t.menu.myClaims} />} /></Route>
+          <Route element={<Layout crumb={t.menu.myClaims} />}><Route path="/my-claims" element={<MyClaims />} /></Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

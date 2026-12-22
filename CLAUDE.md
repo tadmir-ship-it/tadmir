@@ -50,6 +50,8 @@ docker compose run --rm backend alembic upgrade head
 docker compose run --rm backend python -m app.seed
 ```
 
+Auto-close job (BR-06): the `auto-close` Compose service runs `python -m app.jobs.auto_close` every 5 minutes. To test it with a moved clock: `docker compose exec backend python -m app.jobs.auto_close --now 2026-12-29T03:00:00` (UTC).
+
 Verified checks:
 - Backend database-free tests: `docker compose -p claimcrm-unit -f compose.test.yml run --rm --no-deps api-tests python -m pytest -q -p no:cacheprovider` then `docker compose -p claimcrm-unit -f compose.test.yml down -v`.
 - Backend MySQL tests: `docker compose -p claimcrm-test -f compose.test.yml up --build --abort-on-container-exit --exit-code-from api-tests` then `docker compose -p claimcrm-test -f compose.test.yml down -v`.

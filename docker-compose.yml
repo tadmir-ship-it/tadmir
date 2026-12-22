@@ -53,6 +53,21 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  # Auto-close job (BR-06): closes claims Resolved for 7 days. On Cloud Run, Cloud Scheduler runs the same command.
+  auto-close:
+    build: ./backend
+    env_file: .env
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+    volumes:
+      - ./backend:/app/backend
+    command: ["sh", "-c", "while true; do python -m app.jobs.auto_close; sleep 300; done"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
   frontend:
     build: ./frontend
     environment:
