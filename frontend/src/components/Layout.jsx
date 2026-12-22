@@ -1,5 +1,5 @@
 import {
-  ChevronDown, FileText, Headset, History, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Sparkles, Users, X,
+  ChevronDown, ExternalLink, FileText, Headset, History, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Sparkles, Users, X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -49,7 +49,16 @@ function Sidebar({ user, rail = false, onNavigate, onToggleRail }) {
         </div>
         {section(t.menu.claimsSection)}
         {claims.map(link)}
-        {manager && <>{section(t.menu.managerSection)}{managerItems.map(link)}</>}
+        {manager && (
+          <>
+            {section(t.menu.managerSection)}
+            {managerItems.map(link)}
+            <a href="/claim" target="_blank" rel="noopener" onClick={onNavigate} title={rail ? t.menu.openForm : undefined}
+              aria-label={rail ? t.menu.openForm : undefined} className={item({ isActive: false })}>
+              <ExternalLink size={20} aria-hidden="true" />{!rail && t.menu.openForm}
+            </a>
+          </>
+        )}
       </div>
       {onToggleRail && (
         <div className="shrink-0 border-t border-line">
