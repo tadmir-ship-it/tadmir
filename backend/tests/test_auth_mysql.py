@@ -153,3 +153,28 @@ def test_set_password_command_changes_password_and_clears_lock(mysql_client, mys
         assert 'a-new-strong-password' not in log.summary
     assert mysql_client.post('/api/auth/login', json={'login_id': 'manager', 'password': PASSWORD}).status_code == 401
     assert mysql_client.post('/api/auth/login', json={'login_id': 'manager', 'password': 'a-new-strong-password'}).status_code == 200
+
+
+@pytest.mark.mysql
+def test_demo_data_adds_once_and_removes_only_demo_records(mysql_client, mysql_connection, seeded):
+    from app import demo_data
+    from app.models import ChangeLog, Claim, ClaimNote
+    from app.services.claims import create_claim
+    with Session(bind=mysql_connection, join_transaction_mode='create_savepoint') as db:
+        category_id = db.scalar(select(Category.id).order_by(Category.id))
+        real = create_claim(db, name='Real Customer', email='real@example.com', phone=None, category_id=category_id,
+                            description='Real claim', order_number=None, language='en')
+        real_id = real.id
+        assert demo_data.add(db, 'demo-pass-123') == {'staff': 1, 'claims': 20}  # ken and aya exist from the seed
+        assert demo_data.add(db, 'demo-pass-123') == {'staff': 0, 'claims': 0}
+        demo = db.scalars(select(Claim).where(Claim.customer_email.like('%@demo.example.com'))).all()
+        assert sorted({c.status for c in demo}) == ['closed', 'in_progress', 'new', 'resolved']
+        assert all(c.assignee_id for c in demo if c.status != 'new')
+    assert mysql_client.post('/api/auth/login', json={'login_id': 'yuki.sato', 'password': 'demo-pass-123'}).status_code == 200
+    with Session(bind=mysql_connection, join_transaction_mode='create_savepoint') as db:
+        assert demo_data.remove(db) == {'claims': 20, 'staff_removed': 1, 'staff_deactivated': 0}
+        assert db.scalars(select(Claim.id)).all() == [real_id]
+        assert db.scalar(select(ClaimNote.id)) is None
+        assert {l.target_id for l in db.scalars(select(ChangeLog).where(ChangeLog.target_type == 'claim'))} == {real_id}
+        assert db.scalar(select(User).where(User.login_id == 'yuki.sato')) is None
+        assert db.scalar(select(User).where(User.login_id == 'ken.watanabe')) is not None  # not demo: kept

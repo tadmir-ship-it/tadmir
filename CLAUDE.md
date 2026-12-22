@@ -66,6 +66,7 @@ Project `sateraito-n8n` (shared with n8n on Compute Engine: leave n8n alone), re
 - Jobs: `claim-crm-migrate` (`alembic upgrade head`), `claim-crm-seed` (manager only, `SEED_SAMPLE_STAFF=false`), `claim-crm-auto-close` started every 5 minutes by Cloud Scheduler `claim-crm-auto-close-every-5-min` (account `claim-crm-scheduler`).
 - Build: `sh deploy/cloudrun/build.sh asia-northeast1-docker.pkg.dev/sateraito-n8n/claim-crm/app:TAG` (current code, never ignored files), push, then point the service and the three jobs at the new image; run `claim-crm-migrate` before the service when a release adds a migration.
 - Manager password: the app has no screen for it. Add a new version of `claim-crm-manager-initial-password`, then run the job `claim-crm-set-password` (`python -m app.set_password manager`, at least 12 characters; clears the sign-in lock, logs only "Password reset").
+- Demo data (user's request, 2026-12-22): job `claim-crm-demo-data` (`python -m app.demo_data`, 3 staff + 20 claims, staff password = manager secret) and `claim-crm-demo-data-remove` (`--remove`). Demo records use the e-mail domain `demo.example.com`; removal never touches other records.
 - Email is off (`SMTP_HOST` empty) until a mail service is chosen.
 
 ## Security
