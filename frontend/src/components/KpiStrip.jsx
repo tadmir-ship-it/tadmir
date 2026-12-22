@@ -19,16 +19,16 @@ export default function KpiStrip({ items, columns = 'lg:grid-cols-3 2xl:grid-col
         const body = (
           <>
             <span className="flex items-center gap-2 min-w-0">
-              <span className={`shrink-0 w-7 h-7 sm:w-6 sm:h-6 rounded-[7px] flex items-center justify-center ${c.tile}`}><Icon size={15} aria-hidden="true" /></span>
+              <span className={`shrink-0 w-8 h-8 rounded-[9px] flex items-center justify-center ${c.tile}`}><Icon size={16} aria-hidden="true" /></span>
               <span className="text-[12.5px] font-bold text-ink-2 truncate">{label}</span>
             </span>
-            <span className={`block mt-1.5 sm:mt-1 text-[22px] sm:text-[24px] leading-[1.3] font-bold tabular-nums whitespace-nowrap ${c.value}`}>
+            <span className={`block mt-2.5 text-[24px] sm:text-[28px] leading-[1.25] font-bold tabular-nums whitespace-nowrap ${c.value}`}>
               {value}{unit && <span className="text-sm ml-1">{unit}</span>}
             </span>
-            {note && <span className={`self-start mt-1 rounded-full px-2 py-px text-[11.5px] font-bold ${c.chip}`}>{note}</span>}
+            {note && <span className={`self-start mt-1.5 rounded-full px-2 py-px text-[11.5px] font-bold ${c.chip}`}>{note}</span>}
           </>
         );
-        const cell = 'min-w-0 flex flex-col px-4 py-3.5 sm:px-[22px] sm:py-4 shadow-[inset_1px_0_0_#EEF2F7,inset_0_1px_0_#EEF2F7] no-underline text-inherit';
+        const cell = 'min-w-0 flex flex-col px-4 py-4 sm:px-[22px] sm:py-[18px] shadow-[inset_1px_0_0_#EEF2F7,inset_0_1px_0_#EEF2F7] no-underline text-inherit';
         return to
           ? <Link key={key} to={to} className={`${cell} hover:bg-[#F6F9FE]`}>{body}</Link>
           : <div key={key} className={cell}>{body}</div>;

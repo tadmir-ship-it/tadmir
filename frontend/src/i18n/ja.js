@@ -313,6 +313,13 @@ export default {
     timeLeft: '残り時間',
     overdueFor: (time) => `${time}超過`,
     assign: '割り当てる',
+    greeting: { morning: (n) => `おはようございます、${n}さん`, afternoon: (n) => `こんにちは、${n}さん`, evening: (n) => `こんばんは、${n}さん` },
+    summary: (open, overdue, waiting) => `対応中 ${open}件 · 期限超過 ${overdue}件 · 割り当て待ち ${waiting}件`,
+    statusTitle: 'ステータス別クレーム',
+    statusHelp: '現在の全クレームの内訳',
+    total: (n) => `合計 ${n}件`,
+    allClear: '問題なし',
+    count: (n) => `${n}件`,
     loadFailed: 'ダッシュボードを読み込めませんでした。',
   },
   settings: {

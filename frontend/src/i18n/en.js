@@ -260,6 +260,13 @@ export default {
     timeLeft: 'Time left',
     overdueFor: (time) => `Overdue by ${time}`,
     assign: 'Assign',
+    greeting: { morning: (n) => `Good morning, ${n}`, afternoon: (n) => `Good afternoon, ${n}`, evening: (n) => `Good evening, ${n}` },
+    summary: (open, overdue, waiting) => `${open} open · ${overdue} overdue · ${waiting} waiting for assignment`,
+    statusTitle: 'Claims by status',
+    statusHelp: 'Share of all claims right now',
+    total: (n) => `${n} total`,
+    allClear: 'All clear',
+    count: (n) => `${n}`,
     loadFailed: 'We could not load the dashboard.',
   },
   settings: {
