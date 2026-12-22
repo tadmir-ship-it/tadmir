@@ -1,4 +1,4 @@
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
 
 const STATUS_STYLE = {
   new: 'bg-brand-soft text-brand',

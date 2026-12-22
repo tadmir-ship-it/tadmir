@@ -29,8 +29,8 @@ def dashboard(user: User = Depends(require_manager), db: Session = Depends(get_d
 
     # FR-15: every status, all time. Categories with no claims are left out.
     by_category = db.execute(
-        select(Category.name_en, func.count(Claim.id)).join(Claim, Claim.category_id == Category.id)
-        .group_by(Category.id, Category.name_en).order_by(func.count(Claim.id).desc(), Category.name_en)).all()
+        select(Category.name_en, Category.name_ja, func.count(Claim.id)).join(Claim, Claim.category_id == Category.id)
+        .group_by(Category.id, Category.name_en, Category.name_ja).order_by(func.count(Claim.id).desc(), Category.name_en)).all()
 
     # BR-07: average time from submission to Resolved, over every claim that reached Resolved
     # (Resolved and Closed claims; a claim moved back to In progress counts again once it is resolved).
@@ -45,7 +45,7 @@ def dashboard(user: User = Depends(require_manager), db: Session = Depends(get_d
         'staff_in_progress': staff_in_progress,
         'average_resolution_hours': round(float(average) / 3600, 1) if average is not None else None,
         'resolved_count': resolved_count,
-        'by_category': [{'name': name, 'count': count} for name, count in by_category],
+        'by_category': [{'name': name, 'name_ja': name_ja, 'count': count} for name, name_ja, count in by_category],
         'overdue': [claim_row(c, now) for c in overdue],
         'waiting': [claim_row(c, now) for c in waiting],
     }

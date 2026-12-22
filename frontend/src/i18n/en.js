@@ -1,6 +1,15 @@
-// English screen text. Phase 6 adds ja.js with the same keys and the EN / 日本語 switch.
+// English screen text. ja.js has the same keys; i18n/index.js switches between them.
 export default {
   appName: 'Claim CRM',
+  language: { label: 'Language', en: 'EN', ja: '日本語' },
+  // Stored log values (status and priority labels) shown as they are in English.
+  label: (value) => value,
+  time: {
+    minutes: (n) => `${n} minute${n === 1 ? '' : 's'}`,
+    hours: (n) => `${n} hour${n === 1 ? '' : 's'}`,
+    days: (n) => `${n} day${n === 1 ? '' : 's'}`,
+    daysHours: (d, h) => `${d} day${d === 1 ? '' : 's'} ${h} hour${h === 1 ? '' : 's'}`,
+  },
   roles: { manager: 'Manager', staff: 'Support staff' },
   close: 'Close',
   login: {
@@ -16,6 +25,7 @@ export default {
   },
   menu: {
     main: 'Main menu',
+    breadcrumb: 'Breadcrumb',
     claimsSection: 'CLAIMS',
     managerSection: 'MANAGER',
     dashboard: 'Dashboard',
@@ -75,6 +85,7 @@ export default {
     thanks: 'Thank you. We received your claim.',
     yourNumber: 'Your claim number',
     sentTo: 'We sent a confirmation email with this number to',
+    sentToEnd: '.',
     nextSteps: 'Our support team will look into it and email you again when the problem is resolved.',
     noEmail: "Didn't get the email? Check your spam folder, or contact us by phone and quote your claim number.",
     another: 'Submit another claim',
@@ -106,7 +117,7 @@ export default {
     loadFailed: 'We could not load the claims.',
     retry: 'Try again',
     pages: 'Pages',
-    showing: (first, last, total, tab) => (total ? `Showing ${first}–${last} of ${total} ${tab === 'all open' ? 'open' : tab} claims` : ''),
+    showing: (first, last, total, tab) => (total ? `Showing ${first}–${last} of ${total} ${tab === 'all open' ? 'open' : tab.toLowerCase()} claims` : ''),
     overdueNote: 'Rows with a red background are overdue. A claim is overdue only after its limit has passed (High 24h · Medium 3 days · Low 7 days from submission).',
   },
   detail: {
@@ -260,6 +271,8 @@ export default {
       password: 'Use at least 8 characters.',
       nameEn: 'Enter the English name.',
       nameJa: 'Enter the Japanese name.',
+      loginIdTaken: 'This ID is already used. Choose another one.',
+      nameEnTaken: 'A category with this name already exists.',
     },
     rulesTitle: 'Claim rules',
     rulesHelp: 'Fixed by the requirements; shown here for reference',
@@ -289,6 +302,7 @@ export default {
     unassigned: 'Unassigned',
     autoClose: '(auto-close after 7 days)',
     noteAdded: (text) => `Added a note: "${text}"`,
+    summary: (text) => text,
     types: { new_claim: 'New claim', assignment: 'Assignment', priority: 'Priority', status: 'Status', note: 'Note', staff_account: 'Staff account', category: 'Category' },
     empty: 'No changes match these filters.',
     loadFailed: 'We could not load the Modified log.',

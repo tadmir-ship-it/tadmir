@@ -24,8 +24,19 @@ def send_mail(config: MailConfig, to: str, subject: str, body: str) -> bool:
         return False
 
 
-def confirmation_email(claim_number: str, customer_name: str) -> tuple[str, str]:
-    """Subject and body of the receipt email (FR-03). English only until Phase 6."""
+def confirmation_email(claim_number: str, customer_name: str, language: str = 'en') -> tuple[str, str]:
+    """Subject and body of the receipt email (FR-03), in the language the customer used on the form (FR-20)."""
+    if language == 'ja':
+        subject = f'【受付完了】クレーム番号 {claim_number}'
+        body = (
+            f'{customer_name} 様\n\n'
+            'カスタマーサポートへお問い合わせいただき、ありがとうございます。クレームを受け付けました。\n\n'
+            f'クレーム番号: {claim_number}\n\n'
+            'このクレームについてお問い合わせの際は、上記の番号をお伝えください。'
+            '問題が解決しましたら、改めてメールでお知らせします。\n\n'
+            'カスタマーサポート\n'
+        )
+        return subject, body
     subject = f'We received your claim {claim_number}'
     body = (
         f'Dear {customer_name},\n\n'
@@ -38,8 +49,17 @@ def confirmation_email(claim_number: str, customer_name: str) -> tuple[str, str]
     return subject, body
 
 
-def resolution_email(claim_number: str, customer_name: str) -> tuple[str, str]:
+def resolution_email(claim_number: str, customer_name: str, language: str = 'en') -> tuple[str, str]:
     """Subject and body of the email sent when a claim becomes Resolved (FR-10). Never includes internal notes."""
+    if language == 'ja':
+        subject = f'【解決のお知らせ】クレーム番号 {claim_number}'
+        body = (
+            f'{customer_name} 様\n\n'
+            f'お問い合わせいただいたクレーム（番号 {claim_number}）は解決いたしました。\n\n'
+            '問題が解消していない場合は、7日以内にクレーム番号を添えてご返信ください。改めて確認いたします。\n\n'
+            'カスタマーサポート\n'
+        )
+        return subject, body
     subject = f'Your claim {claim_number} has been resolved'
     body = (
         f'Dear {customer_name},\n\n'

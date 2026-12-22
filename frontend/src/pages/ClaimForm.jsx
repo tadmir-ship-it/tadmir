@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PublicLayout from '../components/PublicLayout.jsx';
 import Turnstile from '../components/Turnstile.jsx';
-import t from '../i18n/en.js';
+import t, { categoryName, getLanguage } from '../i18n/index.js';
 import { request } from '../services/api.js';
 import { validateClaimValues } from '../services/claimRules.js';
 
 const f = t.publicForm;
 const EMPTY = { name: '', email: '', phone: '', category_id: '', order_number: '', description: '' };
+// Messages are kept as keys of t.publicForm (e.g. 'errors.name') so they follow a language switch.
 const MESSAGES = {
-  name: { missing: f.errors.name },
-  email: { missing: f.errors.email, format: f.errors.emailFormat },
-  category_id: { missing: f.errors.category },
-  description: { missing: f.errors.description },
+  name: { missing: 'errors.name' },
+  email: { missing: 'errors.email', format: 'errors.emailFormat' },
+  category_id: { missing: 'errors.category' },
+  description: { missing: 'errors.description' },
 };
+const say = (key) => (key ? key.split('.').reduce((node, part) => node?.[part], f) ?? key : key);
 
 function validateClaim(values) {
   return Object.fromEntries(Object.entries(validateClaimValues(values)).map(([field, code]) => [field, MESSAGES[field][code]]));
@@ -27,7 +29,7 @@ function Field({ label, required, hint, error, className = '', children }) {
     <label className={`flex flex-col gap-1.5 font-bold text-gray-700 ${className}`}>
       <span>{label}{required && <span className="font-normal text-red-700"> {f.required}{hint ? ` · ${hint}` : ''}</span>}</span>
       {children}
-      {error && <span className="font-normal text-sm text-red-700">{error}</span>}
+      {error && <span className="font-normal text-sm text-red-700">{say(error)}</span>}
     </label>
   );
 }
@@ -51,7 +53,7 @@ export default function ClaimForm() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    request('/public/categories').then(setCategories).catch(() => { setCategories([]); setLoadError(f.loadFailed); });
+    request('/public/categories').then(setCategories).catch(() => { setCategories([]); setLoadError('loadFailed'); });
   }, []);
 
   const set = (name) => (event) => {
@@ -63,29 +65,29 @@ export default function ClaimForm() {
     event.preventDefault();
     setFormError('');
     const found = validateClaim(values);
-    if (!token) found.captcha = f.errors.captcha;
+    if (!token) found.captcha = 'errors.captcha';
     setErrors(found);
     if (Object.keys(found).length) {
-      setFormError(f.errors.summary);
+      setFormError('errors.summary');
       document.getElementById(`field-${Object.keys(found)[0]}`)?.focus();
       return;
     }
     setBusy(true);
     try {
-      const body = { ...values, category_id: Number(values.category_id), captcha_token: token, language: 'en' };
+      const body = { ...values, category_id: Number(values.category_id), captcha_token: token, language: getLanguage() };
       const created = await request('/public/claims', { method: 'POST', body });
       navigate('/claim/submitted', { state: created, replace: true });
     } catch (error) {
       if (error.code === 'VALIDATION_ERROR') {
         const fieldErrors = {};
-        for (const item of error.fields) fieldErrors[item.field] = f.serverErrors[item.field] ?? item.message;
+        for (const item of error.fields) fieldErrors[item.field] = f.serverErrors[item.field] ? `serverErrors.${item.field}` : item.message;
         setErrors(fieldErrors);
-        setFormError(f.errors.summary);
+        setFormError('errors.summary');
       } else if (error.code === 'CAPTCHA_FAILED') {
-        setErrors({ captcha: f.errors.captcha });
-        setFormError(f.errors.captchaFailed);
+        setErrors({ captcha: 'errors.captcha' });
+        setFormError('errors.captchaFailed');
       } else {
-        setFormError(f.errors.server);
+        setFormError('errors.server');
       }
       // A CAPTCHA token works once: show a fresh check before the next try.
       setToken('');
@@ -105,7 +107,7 @@ export default function ClaimForm() {
         <form onSubmit={submit} noValidate
           className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04),0_2px_8px_-2px_rgba(16,24,40,0.06)] p-5 sm:p-7 flex flex-col gap-[22px] text-sm">
           {(formError || loadError) && (
-            <p role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-3 py-2">{formError || loadError}</p>
+            <p role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-700 px-3 py-2">{say(formError || loadError)}</p>
           )}
           <fieldset className="m-0 p-0 border-0 flex flex-col gap-4">
             <legend className="pb-3 text-base font-bold">{f.yourDetails}</legend>
@@ -132,7 +134,7 @@ export default function ClaimForm() {
                 <select id="field-category_id" value={values.category_id} onChange={set('category_id')} disabled={!categories}
                   aria-invalid={!!errors.category_id} className={`${inputClass(errors.category_id)} bg-white px-2.5`}>
                   <option value="">{categories ? f.chooseCategory : t.loading}</option>
-                  {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
+                  {categories?.map((c) => <option key={c.id} value={c.id}>{categoryName(c)}</option>)}
                 </select>
               </Field>
               <Field label={f.orderNumber} error={errors.order_number} className="flex-[1_1_240px]">
@@ -151,8 +153,8 @@ export default function ClaimForm() {
           <div id="field-captcha" tabIndex={-1} className="pt-[22px] border-t border-gray-200 flex flex-col gap-2 focus:outline-none">
             <span className="font-bold text-gray-700">{f.spamCheck} <span className="font-normal text-red-700">{f.required}</span></span>
             <Turnstile siteKey={config.turnstile_site_key} onToken={(value) => { setToken(value); if (value) setErrors((e) => ({ ...e, captcha: undefined })); }}
-              onLoadError={() => setFormError(f.errors.captchaLoad)} resetKey={captchaReset} />
-            {errors.captcha && <span className="text-sm text-red-700">{errors.captcha}</span>}
+              onLoadError={() => setFormError('errors.captchaLoad')} resetKey={captchaReset} />
+            {errors.captcha && <span className="text-sm text-red-700">{say(errors.captcha)}</span>}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-[22px] border-t border-gray-200">

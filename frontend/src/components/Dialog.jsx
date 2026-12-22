@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
 
 // Modal dialog: focus moves inside on open and back on close; Escape closes; the body scrolls on small screens
 // while the buttons stay at the bottom.

@@ -2,7 +2,8 @@ import { ChevronDown, ExternalLink, FileText, Headset, History, LayoutGrid, LogO
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
+import LanguageToggle from './LanguageToggle.jsx';
 
 const itemBase = 'flex items-center gap-2.5 px-3 py-2 min-h-[44px] rounded-lg text-sm no-underline';
 const itemClass = ({ isActive }) => `${itemBase} ${isActive ? 'bg-white/15 text-white font-bold' : 'text-white/90 font-medium hover:bg-white/10'}`;
@@ -117,11 +118,13 @@ export default function Layout({ crumb }) {
             className="lg:hidden w-11 h-11 rounded-lg text-gray-600 flex items-center justify-center hover:bg-gray-100 shrink-0">
             <Menu size={20} aria-hidden="true" />
           </button>
-          <nav aria-label="Breadcrumb" className="mr-auto flex items-center gap-2 text-sm min-w-0">
+          {/* On phones the page title right below names the page, so the top bar keeps room for the language switch. */}
+          <nav aria-label={t.menu.breadcrumb} className="mr-auto hidden sm:flex items-center gap-2 text-sm min-w-0">
             <span className="hidden sm:inline text-gray-500 whitespace-nowrap">{t.appName}</span>
             <span className="hidden sm:inline text-gray-400" aria-hidden="true">/</span>
             <span className="font-bold text-gray-900 truncate">{crumb}</span>
           </nav>
+          <div className="ml-auto sm:ml-0"><LanguageToggle /></div>
           <AccountMenu user={user} onSignOut={logout} />
         </header>
         <main className="p-4 sm:p-6 flex flex-col gap-5">

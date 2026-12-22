@@ -23,9 +23,10 @@ LOGIN_ID = re.compile(r'^[A-Za-z0-9._-]{3,50}$')
 ROLE_LABELS = {'manager': 'Manager', 'staff': 'Support staff'}
 
 
-def field_error(field: str, message: str) -> ApiError:
+def field_error(field: str, message: str, kind: str = 'invalid') -> ApiError:
+    """`type` lets the screen show its own text in the chosen language ('taken' = already used)."""
     return ApiError(422, 'VALIDATION_ERROR', 'Please check the highlighted fields.',
-                    [{'field': field, 'type': 'invalid', 'message': message}])
+                    [{'field': field, 'type': kind, 'message': message}])
 
 
 # ---------- Staff accounts ----------
@@ -91,7 +92,7 @@ def ensure_unique_login(db: Session, login_id: str, except_id: int | None = None
     if except_id:
         query = query.where(User.id != except_id)
     if db.scalar(query):
-        raise field_error('login_id', 'This ID is already used. Choose another one.')
+        raise field_error('login_id', 'This ID is already used. Choose another one.', 'taken')
 
 
 @router.get('/staff')
@@ -168,7 +169,7 @@ def ensure_unique_category(db: Session, name_en: str, except_id: int | None = No
     if except_id:
         query = query.where(Category.id != except_id)
     if db.scalar(query):
-        raise field_error('name_en', 'A category with this name already exists.')
+        raise field_error('name_en', 'A category with this name already exists.', 'taken')
 
 
 @router.get('/categories')

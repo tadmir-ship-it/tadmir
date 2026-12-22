@@ -1,7 +1,7 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { homePath, useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
-import t from './i18n/en.js';
+import t, { useLanguage } from './i18n/index.js';
 import ClaimDetail from './pages/ClaimDetail.jsx';
 import ClaimForm from './pages/ClaimForm.jsx';
 import ClaimList from './pages/ClaimList.jsx';
@@ -26,6 +26,7 @@ function Home() {
 }
 
 export default function App() {
+  useLanguage(); // re-render every screen when EN / 日本語 changes
   return (
     <Routes>
       <Route path="/login" element={<Login />} />

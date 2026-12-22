@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getLanguage } from '../i18n/index.js';
 
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let scriptPromise;
@@ -32,6 +33,7 @@ export default function Turnstile({ siteKey, onToken, onLoadError, resetKey }) {
       widgetId = turnstile.render(box.current, {
         sitekey: siteKey,
         theme: 'light',
+        language: getLanguage(), // widget text in the page language when it is drawn
         // The normal widget is 300px wide; on narrow phones use the compact 150px one so it is not cut off.
         size: box.current.clientWidth < 300 ? 'compact' : 'normal',
         callback: (token) => callbacks.current.onToken(token),

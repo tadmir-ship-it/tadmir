@@ -134,3 +134,17 @@ def test_active_tab_lists_all_but_closed(mysql_client, flow):
     body = mysql_client.get('/api/claims', params={'tab': 'active'}).json()
     assert [row['id'] for row in body['items']] == [flow['id']]
     assert body['counts']['resolved'] == 1 and body['counts']['open'] == 0
+
+
+@pytest.mark.mysql
+def test_resolution_email_in_the_customer_language(mysql_client, flow):
+    with flow['db']() as db:
+        db.get(Claim, flow['id']).language = 'ja'
+        db.commit()
+    sign_in(mysql_client, 'ken.watanabe')
+    for status in ('in_progress', 'resolved'):
+        assert mysql_client.patch(f"/api/claims/{flow['id']}/status", json={'status': status}).status_code == 200
+    (_, subject, body), = flow['sent']
+    assert '解決' in subject and flow['number'] in subject and 'Flow Customer 様' in body
+    detail = mysql_client.get(f"/api/claims/{flow['id']}").json()
+    assert detail['language'] == 'ja' and detail['category_ja']

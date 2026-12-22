@@ -2,7 +2,8 @@ import { Headset } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { homePath, useAuth } from '../auth.jsx';
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
+import LanguageToggle from '../components/LanguageToggle.jsx';
 
 export default function Login() {
   const { user, login, sessionEnded } = useAuth();
@@ -20,7 +21,7 @@ export default function Login() {
     try {
       await login(loginId.trim(), password);
     } catch (err) {
-      setError(err.status === 401 || err.status === 422 ? t.login.invalid : t.login.failed);
+      setError(err.status === 401 || err.status === 422 ? 'invalid' : 'failed');
       setPassword('');
     } finally {
       setBusy(false);
@@ -30,6 +31,7 @@ export default function Login() {
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
+        <div className="flex justify-end mb-4"><LanguageToggle /></div>
         <div className="flex items-center justify-center gap-3 mb-6">
           <span className="w-11 h-11 rounded-full bg-brand text-white flex items-center justify-center">
             <Headset size={24} aria-hidden="true" />
@@ -45,7 +47,7 @@ export default function Login() {
             <p role="status" className="rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm px-3 py-2">{t.login.sessionEnded}</p>
           )}
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">{error}</p>
+            <p role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">{t.login[error]}</p>
           )}
           <label className="flex flex-col gap-1 text-sm font-bold text-gray-700">
             {t.login.loginId}

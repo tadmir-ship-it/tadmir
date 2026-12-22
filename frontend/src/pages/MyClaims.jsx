@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { OverdueBadge, PriorityBadge } from '../components/Badges.jsx';
-import t from '../i18n/en.js';
+import t, { categoryName } from '../i18n/index.js';
 import { shortDate, shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
@@ -122,7 +122,7 @@ export default function MyClaims() {
                     <Link to={`/claims/${row.id}`} className="text-brand hover:text-brand-dark no-underline">{row.claim_number}</Link>
                   </th>
                   <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700">{row.customer_name}</td>
-                  <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700">{row.category}</td>
+                  <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700">{categoryName(row)}</td>
                   <td className="px-4 py-2.5 border-b border-gray-100"><PriorityBadge priority={row.priority} /></td>
                   <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700"><DueCell row={row} /></td>
                   <td className="px-4 py-2.5 border-b border-gray-100"><StatusSelect row={row} busy={busyId === row.id} onChange={changeStatus} /></td>

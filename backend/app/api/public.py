@@ -77,7 +77,7 @@ def submit_claim(data: ClaimIn, request: Request, background: BackgroundTasks,
 
     claim = create_claim(db, name=data.name, email=data.email, phone=data.phone, category_id=category.id,
                          description=data.description, order_number=data.order_number, language=data.language)
-    subject, body = confirmation_email(claim.claim_number, claim.customer_name)
+    subject, body = confirmation_email(claim.claim_number, claim.customer_name, claim.language)
     # Sent after the response so a slow mail server never delays or fails the submission.
     background.add_task(send_mail, config.mail, claim.customer_email, subject, body)
     return ClaimCreated(claim_number=claim.claim_number, email=claim.customer_email)

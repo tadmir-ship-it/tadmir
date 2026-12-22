@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Dialog from '../components/Dialog.jsx';
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
 import { useApi } from '../services/useApi.js';
 
 const s = t.settings;
@@ -10,7 +10,8 @@ const primary = 'min-h-[44px] sm:min-h-[40px] rounded-lg bg-brand text-white px-
 const secondary = 'min-h-[44px] sm:min-h-[40px] rounded-lg border border-gray-300 bg-white text-gray-700 px-[18px] text-sm font-bold hover:bg-gray-50';
 
 function fieldErrors(error) {
-  return Object.fromEntries((error.fields || []).map((f) => [f.field, f.message]));
+  const taken = { login_id: s.errors.loginIdTaken, name_en: s.errors.nameEnTaken };
+  return Object.fromEntries((error.fields || []).map((f) => [f.field, (f.type === 'taken' && taken[f.field]) || f.message]));
 }
 
 function Field({ id, label, hint, error, children }) {

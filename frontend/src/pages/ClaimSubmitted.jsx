@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import PublicLayout from '../components/PublicLayout.jsx';
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
 import { usePublicConfig } from './ClaimForm.jsx';
 
 const f = t.publicForm;
@@ -25,7 +25,7 @@ export default function ClaimSubmitted() {
             <span className="text-2xl font-bold tracking-[0.04em] text-brand">{state.claim_number}</span>
           </div>
           <p className="text-[15px] leading-7 text-gray-700 break-words">
-            {f.sentTo} <strong>{state.email}</strong>. {f.nextSteps}
+            {f.sentTo} <strong>{state.email}</strong>{f.sentToEnd} {f.nextSteps}
           </p>
           <p className="text-[13px] leading-relaxed text-gray-600">{f.noEmail}</p>
           <Link to="/claim" className="mt-2 inline-flex items-center min-h-[44px] px-5 rounded-lg border border-brand text-brand text-sm font-bold no-underline hover:bg-brand-soft">

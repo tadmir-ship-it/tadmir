@@ -48,6 +48,7 @@ class ClaimRow(BaseModel):
     claim_number: str
     customer_name: str
     category: str
+    category_ja: str
     status: str
     priority: str
     assignee: Person | None
@@ -61,7 +62,7 @@ class ClaimRow(BaseModel):
 def claim_row(claim: Claim, now: datetime) -> ClaimRow:
     return ClaimRow(
         id=claim.id, claim_number=claim.claim_number, customer_name=claim.customer_name,
-        category=claim.category.name_en, status=claim.status, priority=claim.priority,
+        category=claim.category.name_en, category_ja=claim.category.name_ja, status=claim.status, priority=claim.priority,
         assignee=person(claim.assignee), submitted_at=iso(claim.submitted_at), due_at=iso(claim.due_at),
         overdue=is_overdue(claim.status, claim.due_at, now),
         auto_close_at=iso(auto_close_at(claim.resolved_at)) if claim.status == 'resolved' else None,
@@ -142,6 +143,7 @@ def claim_detail(claim_id: int, user: User = Depends(current_user), db: Session 
         **claim_row(claim, now).model_dump(),
         'category_id': claim.category_id,
         'customer_email': claim.customer_email,
+        'language': claim.language,
         'customer_phone': claim.customer_phone,
         'order_number': claim.order_number,
         'description': claim.description,
@@ -238,7 +240,7 @@ def set_status(claim_id: int, data: StatusIn, background: BackgroundTasks, user:
                       summary=f'{claim.claim_number}: {STATUS_LABELS[before]} → {STATUS_LABELS[data.status]}')
     db.commit()
     if data.status == 'resolved':
-        subject, body = resolution_email(claim.claim_number, claim.customer_name)
+        subject, body = resolution_email(claim.claim_number, claim.customer_name, claim.language)
         background.add_task(send_mail, load_config().mail, claim.customer_email, subject, body)
     return claim_detail(claim.id, user, db)
 

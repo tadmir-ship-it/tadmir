@@ -98,3 +98,20 @@ def test_mail_failure_keeps_claim(mysql_client, form, monkeypatch):
     monkeypatch.setattr(public, 'send_mail', lambda *args: False)
     response = mysql_client.post('/api/public/claims', json=payload(form['ids']['active']))
     assert response.status_code == 201 and claim_count(form) == 1
+
+
+@pytest.mark.mysql
+def test_confirmation_email_in_the_form_language(mysql_client, form):
+    ja = mysql_client.post('/api/public/claims', json=payload(form['ids']['active'], name='山田 太郎', language='ja'))
+    en = mysql_client.post('/api/public/claims', json=payload(form['ids']['active'], language='en'))
+    assert ja.status_code == en.status_code == 201
+    (_, ja_subject, ja_body), (_, en_subject, en_body) = form['sent']
+    assert ja.json()['claim_number'] in ja_subject and '受付' in ja_subject and '山田 太郎 様' in ja_body
+    assert en_subject == f"We received your claim {en.json()['claim_number']}" and 'Dear Naoko Fujii' in en_body
+    with form['db']() as db:
+        assert [c.language for c in db.scalars(select(Claim).order_by(Claim.id))] == ['ja', 'en']
+
+
+@pytest.mark.mysql
+def test_unknown_language_is_refused(mysql_client, form):
+    assert mysql_client.post('/api/public/claims', json=payload(form['ids']['active'], language='fr')).status_code == 422

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { OverdueBadge, PriorityBadge, StatusBadge } from '../components/Badges.jsx';
-import t from '../i18n/en.js';
+import t, { categoryName } from '../i18n/index.js';
 import { durationSince, fullDateTime, shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
@@ -206,7 +206,7 @@ export default function ClaimDetail() {
             <PriorityBadge priority={claim.priority} large />
             {claim.overdue && <OverdueBadge>{d.overdueBy(overdueFor)}</OverdueBadge>}
           </div>
-          <p className="text-sm text-gray-600">{claim.customer_name} · {claim.category} · {d.submittedOn} {fullDateTime(claim.submitted_at)}</p>
+          <p className="text-sm text-gray-600">{claim.customer_name} · {categoryName(claim)} · {d.submittedOn} {fullDateTime(claim.submitted_at)}</p>
         </div>
         {claim.next_statuses.includes('resolved') && (
           <div className="flex flex-col items-stretch sm:items-end gap-1 w-full sm:w-auto">
@@ -234,7 +234,7 @@ export default function ClaimDetail() {
               <Info label={d.email}><a href={`mailto:${claim.customer_email}`} className="text-brand">{claim.customer_email}</a></Info>
               <Info label={d.phone}>{claim.customer_phone}</Info>
               <Info label={d.orderNo}>{claim.order_number}</Info>
-              <Info label={d.category}>{claim.category}</Info>
+              <Info label={d.category}>{categoryName(claim)}</Info>
               <Info label={d.numberSent}>{d.confirmationAt(shortDateTime(claim.submitted_at))}</Info>
               <Info label={d.description} wide><span className="whitespace-pre-wrap leading-7 text-gray-700">{claim.description}</span></Info>
             </dl>

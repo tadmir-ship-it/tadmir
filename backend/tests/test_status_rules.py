@@ -37,3 +37,13 @@ def test_resolved_at_starts_and_stops_the_timer():
 def test_resolution_email_has_claim_number():
     subject, body = resolution_email('CLM-2026-0009', 'Test Customer')
     assert 'CLM-2026-0009' in subject and 'resolved' in subject and 'Test Customer' in body
+
+
+def test_emails_in_japanese_and_english():
+    from app.services.mail import confirmation_email
+    ja_subject, ja_body = confirmation_email('CLM-2026-0010', '山田 太郎', 'ja')
+    assert 'CLM-2026-0010' in ja_subject and '受付' in ja_subject and '山田 太郎 様' in ja_body
+    en_subject, en_body = confirmation_email('CLM-2026-0010', 'Taro', 'en')
+    assert en_subject == 'We received your claim CLM-2026-0010' and 'Dear Taro' in en_body
+    ja_subject, ja_body = resolution_email('CLM-2026-0010', '山田 太郎', 'ja')
+    assert '解決' in ja_subject and 'CLM-2026-0010' in ja_body

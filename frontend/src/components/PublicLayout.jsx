@@ -1,5 +1,6 @@
 import { Headset, Home } from 'lucide-react';
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
+import LanguageToggle from './LanguageToggle.jsx';
 
 // Header for the public customer pages: logo, "Customer Support" and a Home link to the company website.
 export default function PublicLayout({ homeUrl, children }) {
@@ -13,11 +14,14 @@ export default function PublicLayout({ homeUrl, children }) {
             </span>
             <span className="text-base font-bold">{t.publicForm.brand}</span>
           </div>
-          {homeUrl && (
-            <a href={homeUrl} className="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-full border border-white/60 text-white text-[13px] font-bold no-underline hover:bg-white/10">
-              <Home size={16} aria-hidden="true" />{t.publicForm.home}
-            </a>
-          )}
+          <div className="flex items-center gap-2.5">
+            {homeUrl && (
+              <a href={homeUrl} className="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-full border border-white/60 text-white text-[13px] font-bold no-underline hover:bg-white/10">
+                <Home size={16} aria-hidden="true" />{t.publicForm.home}
+              </a>
+            )}
+            <LanguageToggle onBrand />
+          </div>
         </div>
       </header>
       {children}

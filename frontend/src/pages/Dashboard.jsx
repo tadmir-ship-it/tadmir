@@ -2,7 +2,7 @@ import { AlertTriangle, History } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PriorityBadge } from '../components/Badges.jsx';
-import t from '../i18n/en.js';
+import t, { categoryName } from '../i18n/index.js';
 import { averageText, fullDateTime, spanText } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
@@ -109,7 +109,7 @@ export default function Dashboard() {
                 <tr key={row.id}>
                   <ClaimLink row={row} />
                   <td className={td}>{row.customer_name}</td>
-                  <td className={td}>{row.category}</td>
+                  <td className={td}>{categoryName(row)}</td>
                   <td className={td}><PriorityBadge priority={row.priority} /></td>
                   <td className={td}>{row.assignee ? row.assignee.name : <span className="text-gray-500">{t.claims.unassigned}</span>}</td>
                   <td className={td}><span className="font-bold text-red-700">{spanText(now - new Date(row.due_at).getTime())}</span></td>
@@ -128,7 +128,7 @@ export default function Dashboard() {
             <ul className="px-4 sm:px-6 py-5 flex flex-col gap-3.5 list-none">
               {data.by_category.map((c) => (
                 <li key={c.name}>
-                  <div className="flex justify-between gap-3 text-sm"><span className="text-gray-700 min-w-0 break-words">{c.name}</span><span className="font-bold">{c.count}</span></div>
+                  <div className="flex justify-between gap-3 text-sm"><span className="text-gray-700 min-w-0 break-words">{categoryName(c)}</span><span className="font-bold">{c.count}</span></div>
                   <div className="mt-1.5 h-2 rounded-full bg-brand-soft" aria-hidden="true">
                     <div className="h-2 rounded-full bg-brand" style={{ width: `${Math.round((c.count / maxCategory) * 100)}%` }} />
                   </div>
@@ -152,7 +152,7 @@ export default function Dashboard() {
                 <tr key={row.id}>
                   <ClaimLink row={row} />
                   <td className={td}>{row.customer_name}</td>
-                  <td className={td}>{row.category}</td>
+                  <td className={td}>{categoryName(row)}</td>
                   <td className={td}>{fullDateTime(row.submitted_at)}</td>
                   <td className={td}>{left > 0 ? spanText(left) : <span className="font-bold text-red-700">{d.overdueFor(spanText(-left))}</span>}</td>
                   <td className={td}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { OverdueBadge, PriorityBadge, StatusBadge } from '../components/Badges.jsx';
-import t from '../i18n/en.js';
+import t, { categoryName } from '../i18n/index.js';
 import { request } from '../services/api.js';
 import { shortDate, shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
@@ -92,7 +92,7 @@ export default function ClaimList() {
           <label className="flex-[1_1_160px] flex flex-col gap-1 text-gray-700 font-bold">{c.category}
             <select value={draft.category_id} onChange={(e) => setDraft({ ...draft, category_id: e.target.value })} className={selectClass}>
               <option value="">{c.all}</option>
-              {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name_en}</option>)}
+              {categories.map((cat) => <option key={cat.id} value={cat.id}>{categoryName(cat)}</option>)}
             </select>
           </label>
           <label className="flex-[1_1_160px] flex flex-col gap-1 text-gray-700 font-bold">{c.assignedTo}
@@ -139,7 +139,7 @@ export default function ClaimList() {
                     <Link to={`/claims/${row.id}`} className="text-brand hover:text-brand-dark no-underline">{row.claim_number}</Link>
                   </th>
                   <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700">{row.customer_name}</td>
-                  <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700">{row.category}</td>
+                  <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700">{categoryName(row)}</td>
                   <td className="px-4 py-3 border-b border-gray-100"><StatusBadge status={row.status} /></td>
                   <td className="px-4 py-3 border-b border-gray-100"><PriorityBadge priority={row.priority} /></td>
                   <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700">
@@ -161,7 +161,7 @@ export default function ClaimList() {
         {data && !error && data.items.length === 0 && <p className="px-4 py-8 text-center text-sm text-gray-500">{c.empty}</p>}
 
         <footer className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-gray-200 text-[13px] text-gray-600">
-          <span>{data ? c.showing(first, last, data.total, c.tabs[tab].toLowerCase()) : ''}</span>
+          <span>{data ? c.showing(first, last, data.total, c.tabs[tab]) : ''}</span>
           {pages > 1 && (
             <nav aria-label={c.pages} className="flex flex-wrap gap-1">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (

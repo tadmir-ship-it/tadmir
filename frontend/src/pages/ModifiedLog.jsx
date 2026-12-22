@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import t from '../i18n/en.js';
+import t from '../i18n/index.js';
 import { shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
@@ -34,11 +34,11 @@ function Target({ row }) {
 function Change({ row }) {
   if (['status', 'priority', 'assignment'].includes(row.change_type) && row.after) {
     const auto = row.actor_type === 'system' ? ` ${g.autoClose}` : '';
-    return <>{row.before ?? g.unassigned} → <strong>{row.after}</strong>{auto}</>;
+    return <>{t.label(row.before) ?? g.unassigned} → <strong>{t.label(row.after)}</strong>{auto}</>;
   }
   if (row.change_type === 'note' && row.after) return <span className="break-words">{g.noteAdded(row.after)}</span>;
   const text = row.summary.replace(/^CLM-\d{4}-\d+: /, '');
-  return <span className="break-words">{text}</span>;
+  return <span className="break-words">{g.summary(text)}</span>;
 }
 
 export default function ModifiedLog() {

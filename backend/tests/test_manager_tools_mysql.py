@@ -59,8 +59,8 @@ def test_dashboard_matches_a_hand_count(mysql_client, db_factory):
     assert body['waiting_for_assignment'] == 2 and len(body['waiting']) == 2
     assert body['staff_in_progress'] == 2
     assert body['average_resolution_hours'] == 24.0 and body['resolved_count'] == 2  # (12 h + 36 h) / 2
-    assert body['by_category'] == [{'name': names[0], 'count': 3}, {'name': names[1], 'count': 2},
-                                   {'name': names[2], 'count': 1}]
+    assert [(row['name'], row['count']) for row in body['by_category']] == [(names[0], 3), (names[1], 2), (names[2], 1)]
+    assert all(row['name_ja'] for row in body['by_category'])
     assert len(body['overdue']) == 2 and all(row['overdue'] for row in body['overdue'])
 
 
