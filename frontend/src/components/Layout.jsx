@@ -188,7 +188,7 @@ export default function Layout() {
           </div>
         )}
         <main className="flex-1 min-w-0 box-border px-4 pt-4 pb-10 sm:px-7 sm:pt-6 sm:pb-12">
-          <div className="max-w-[1440px] mx-auto flex flex-col gap-5">
+          <div className="w-full flex flex-col gap-5">
             <Outlet />
           </div>
         </main>
