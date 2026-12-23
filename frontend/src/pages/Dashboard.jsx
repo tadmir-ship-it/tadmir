@@ -1,23 +1,19 @@
 import {
-  AlertTriangle, Archive, ArrowRight, CheckCircle2, History, Inbox, Loader, PieChart, Tags, Timer, UserPlus,
+  AlertTriangle, Archive, ArrowRight, CheckCircle2, History, Inbox, Loader, Tags, Timer,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
-import Avatar from '../components/Avatar.jsx';
-import { PriorityBadge } from '../components/Badges.jsx';
 import CardHeader from '../components/CardHeader.jsx';
-import { RecentActivity, StatusRing, TeamWorkload } from '../components/DashboardPanels.jsx';
+import { OverdueClaims, WaitingClaims } from '../components/DashboardClaims.jsx';
+import { ClaimsByStatus, RecentActivity, TeamWorkload } from '../components/DashboardPanels.jsx';
+import { CountChip, Empty, card } from '../components/DashboardParts.jsx';
 import KpiStrip from '../components/KpiStrip.jsx';
 import t, { categoryName } from '../i18n/index.js';
-import { averageText, fullDateTime, shortDateTime, spanText } from '../services/format.js';
+import { averageText, fullDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 const d = t.dashboard;
-const card = 'bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0';
-const th = 'font-bold px-4 py-2.5 border-b border-gray-200 whitespace-nowrap';
-const td = 'px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700';
-const HOUR = 3600000;
 
 // Colours for the category bars and the status bar (brand first, then the artifact's accent colours).
 const PALETTE = ['#0A3ECC', '#3949C8', '#00838F', '#E37400', '#137333', '#C5221F', '#80868B'];
@@ -27,49 +23,6 @@ const STATUS = [
   { key: 'resolved', color: '#1E8E3E' },
   { key: 'closed', color: '#9AA0A6' },
 ];
-
-function Table({ headers, children }) {
-  return (
-    <div className="relative overflow-x-auto">
-      <table className="crm-table w-full min-w-[640px] border-separate border-spacing-0 text-sm text-left">
-        <thead><tr className="text-xs">{headers.map((h, i) => <th key={i} scope="col" className={th}>{h}</th>)}</tr></thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
-  );
-}
-
-function ClaimLink({ row }) {
-  return (
-    <th scope="row" className="px-4 py-3 border-b border-gray-100 font-medium whitespace-nowrap">
-      <Link to={`/claims/${row.id}`} className="text-brand hover:text-brand-dark font-bold no-underline">{row.claim_number}</Link>
-    </th>
-  );
-}
-
-function CountChip({ children, tone = 'bg-brand-soft text-brand-dark' }) {
-  return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ${tone}`}>{children}</span>;
-}
-
-function Empty({ icon: Icon, tone, title, text }) {
-  return (
-    <div className="px-6 py-10 flex flex-col items-center text-center gap-2">
-      <span className={`w-12 h-12 rounded-2xl flex items-center justify-center ${tone}`}><Icon size={22} aria-hidden="true" /></span>
-      {title && <p className="m-0 text-sm font-bold text-ink">{title}</p>}
-      <p className="m-0 text-[13px] text-ink-2 max-w-[360px]">{text}</p>
-    </div>
-  );
-}
-
-// Time left before the limit as a coloured pill: red when overdue, amber under 24 hours, green otherwise.
-function TimeLeft({ ms }) {
-  const tone = ms <= 0 ? 'bg-[#FCE8E6] text-[#C5221F]' : ms < 24 * HOUR ? 'bg-[#FEF7E0] text-[#A35200]' : 'bg-[#E6F4EA] text-[#137333]';
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}>
-      <Timer size={13} aria-hidden="true" />{ms > 0 ? spanText(ms) : d.overdueFor(spanText(-ms))}
-    </span>
-  );
-}
 
 function greeting(name) {
   const hour = new Date().getHours();
@@ -125,7 +78,6 @@ export default function Dashboard() {
   const average = averageText(data.average_resolution_hours);
   const maxCategory = Math.max(1, ...data.by_category.map((c) => c.count));
   const categoryTotal = data.by_category.reduce((sum, c) => sum + c.count, 0);
-  const statusTotal = STATUS.reduce((sum, s) => sum + (data.counts[s.key] || 0), 0);
 
   return (
     <>
@@ -142,83 +94,12 @@ export default function Dashboard() {
 
       <div className="flex flex-wrap gap-5 items-stretch">
         <div className="flex-[999_1_790px] min-w-0 flex flex-col gap-5">
-        <section className={`flex flex-col ${card}`}>
-          <CardHeader icon={AlertTriangle} tone="bg-[#FCE8E6] text-[#C5221F]" title={d.overdueTitle} help={d.overdueHelp}
-            right={data.overdue.length > 0
-              ? <CountChip tone="bg-[#FCE8E6] text-[#C5221F]">{d.count(data.overdue.length)}</CountChip>
-              : <CountChip tone="bg-[#E6F4EA] text-[#137333]">{d.allClear}</CountChip>} />
-          {data.overdue.length === 0
-            ? <div className="flex-1 flex items-center justify-center"><Empty icon={CheckCircle2} tone="bg-[#E6F4EA] text-[#137333]" title={d.allClear} text={d.noOverdue} /></div>
-            : (
-              <Table headers={[t.claims.claimNo, t.claims.customer, t.claims.category, t.claims.priority, t.claims.assignedTo, d.overdueBy]}>
-                {data.overdue.map((row) => (
-                  <tr key={row.id}>
-                    <ClaimLink row={row} />
-                    <td className={td}>{row.customer_name}</td>
-                    <td className={td}>{categoryName(row)}</td>
-                    <td className={td}><PriorityBadge priority={row.priority} /></td>
-                    <td className={td}>
-                      {row.assignee
-                        ? <span className="inline-flex items-center gap-2"><Avatar name={row.assignee.name} />{row.assignee.name}</span>
-                        : <span className="text-gray-500">{t.claims.unassigned}</span>}
-                    </td>
-                    <td className={td}>
-                      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[#FCE8E6] text-[#C5221F]">
-                        <Timer size={13} aria-hidden="true" />{spanText(now - new Date(row.due_at).getTime())}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </Table>
-            )}
-        </section>
-
-          <section className={`flex-1 ${card}`}>
-            <CardHeader icon={UserPlus} tone="bg-brand-soft text-brand" title={d.waitingTitle} help={d.waitingHelp}
-              right={data.waiting.length > 0 ? <CountChip>{d.count(data.waiting.length)}</CountChip> : null} />
-            {data.waiting.length === 0 ? <Empty icon={CheckCircle2} tone="bg-[#E6F4EA] text-[#137333]" title={d.allClear} text={d.noWaiting} /> : (
-              <Table headers={[t.claims.claimNo, t.claims.customer, t.claims.category, t.claims.submitted, d.timeLeft, <span key="a" className="sr-only">{d.assign}</span>]}>
-                {data.waiting.map((row) => (
-                  <tr key={row.id}>
-                    <ClaimLink row={row} />
-                    <td className={td}>{row.customer_name}</td>
-                    <td className={td}>{categoryName(row)}</td>
-                    <td className={td}>{shortDateTime(row.submitted_at)}</td>
-                    <td className={td}><TimeLeft ms={new Date(row.due_at).getTime() - now} /></td>
-                    <td className={`${td} text-right`}>
-                      <Link to={`/claims/${row.id}`} className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-brand text-white text-[13px] font-bold no-underline hover:bg-brand-dark">
-                        <UserPlus size={15} aria-hidden="true" />{d.assign}
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </Table>
-            )}
-          </section>
+          <OverdueClaims rows={data.overdue} now={now} />
+          <WaitingClaims rows={data.waiting} now={now} onAssigned={() => setReload((n) => n + 1)} />
         </div>
 
         <div className="flex-[1_1_320px] min-w-0 flex flex-wrap gap-5">
-          <section className={`flex-[1_1_300px] ${card}`}>
-            <CardHeader icon={PieChart} tone="bg-brand-soft text-brand" title={d.statusTitle} help={d.statusHelp}
-              right={<CountChip>{d.total(statusTotal)}</CountChip>} />
-            <div className="px-4 sm:px-6 py-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
-              <StatusRing total={statusTotal} caption={d.ringCaption}
-                parts={STATUS.map((x) => ({ key: x.key, label: t.status[x.key], value: data.counts[x.key] || 0, color: x.color }))} />
-              <ul className="flex-[1_1_150px] min-w-0 flex flex-col gap-2.5 list-none p-0 m-0">
-                {STATUS.map((s) => {
-                  const n = data.counts[s.key] || 0;
-                  return (
-                    <li key={s.key} className="flex items-center gap-2 text-[13px] min-w-0">
-                      <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
-                      <span className="text-ink-3 truncate">{t.status[s.key]}</span>
-                      <span className="ml-auto font-bold tabular-nums">{n}</span>
-                      <span className="w-9 text-right text-[11.5px] text-ink-2 tabular-nums">{statusTotal ? Math.round((n / statusTotal) * 100) : 0}%</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </section>
+          <ClaimsByStatus parts={STATUS.map((s) => ({ key: s.key, label: t.status[s.key], value: data.counts[s.key] || 0, color: s.color }))} />
 
           <section className={`flex-[1_1_300px] ${card}`}>
             <CardHeader icon={Tags} tone="bg-[#EEF0FD] text-[#3949C8]" title={d.byCategory} help={d.byCategoryHelp}
@@ -248,8 +129,8 @@ export default function Dashboard() {
       </div>
 
       <div className="flex flex-wrap gap-5 items-stretch">
-        <TeamWorkload />
-        <RecentActivity />
+        <TeamWorkload refresh={reload} />
+        <RecentActivity refresh={reload} />
       </div>
     </>
   );

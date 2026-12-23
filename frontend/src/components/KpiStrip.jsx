@@ -15,7 +15,7 @@ export const TONES = {
 
 export default function KpiStrip({ items, columns = 'lg:grid-cols-3 2xl:grid-cols-6' }) {
   return (
-    <div className={`grid grid-cols-2 ${columns} bg-white border border-line rounded-[18px] overflow-hidden hover:overflow-visible shadow-[0_1px_2px_rgba(60,64,67,0.05),0_4px_14px_rgba(60,64,67,0.05)]`}>
+    <div className={`grid grid-cols-2 ${columns} sakura-card border border-line rounded-[18px] overflow-hidden hover:overflow-visible shadow-[0_1px_2px_rgba(60,64,67,0.05),0_4px_14px_rgba(60,64,67,0.05)]`}>
       {items.map(({ key, to, label, value, unit, note, icon: Icon, tone = 'brand' }) => {
         const c = TONES[tone];
         const body = (

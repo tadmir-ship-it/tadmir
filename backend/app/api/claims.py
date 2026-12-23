@@ -181,7 +181,7 @@ def assign_claim(claim_id: int, data: AssigneeIn, user: User = Depends(require_m
     previous = claim.assignee
     if previous and previous.id == staff.id:
         return claim_detail(claim.id, user, db)
-    claim.assignee_id = staff.id
+    claim.assignee = staff  # not only the id: the reply below reads the person
     summary = (f'{claim.claim_number}: reassigned {previous.name} → {staff.name}' if previous
                else f'{claim.claim_number}: assigned to {staff.name}')
     change_log.record(db, actor=user, actor_type='user', target_type='claim', target_id=claim.id,

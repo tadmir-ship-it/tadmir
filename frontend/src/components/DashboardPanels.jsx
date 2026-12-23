@@ -1,37 +1,68 @@
-import { Activity, ArrowRight, Users } from 'lucide-react';
+import { Activity, ArrowRight, PieChart, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import t from '../i18n/index.js';
 import { shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 import Avatar from './Avatar.jsx';
 import CardHeader from './CardHeader.jsx';
 import { CHANGE_ICON, Change, actorName } from './ChangeText.jsx';
+import { CountChip, card } from './DashboardParts.jsx';
 
 const d = t.dashboard;
-const card = 'bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0';
 const RADIUS = 42;
 const ROUND = 2 * Math.PI * RADIUS;
 
-// Ring chart with the total in the middle. `parts`: [{ key, label, value, color }].
-export function StatusRing({ parts, total, caption }) {
+// Ring chart of the claims by status. Pointing at a slice or a list row highlights both and shows its number in the
+// middle; a click opens the claim list with that status. `parts`: [{ key, label, value, color }].
+export function ClaimsByStatus({ parts }) {
+  const navigate = useNavigate();
+  const [active, setActive] = useState(null);
+  const total = parts.reduce((sum, p) => sum + p.value, 0);
+  const share = (p) => (total ? Math.round((p.value / total) * 100) : 0);
+  const shown = parts.find((p) => p.key === active);
+  const link = (p) => `/claims?tab=${p.key}`;
   let start = 0;
   return (
-    <div className="relative w-[136px] h-[136px] shrink-0" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(', ')}>
-      <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90" aria-hidden="true">
-        <circle cx="50" cy="50" r={RADIUS} fill="none" stroke="#F1F3F4" strokeWidth="12" />
-        {total > 0 && parts.filter((p) => p.value > 0).map((p) => {
-          const length = (p.value / total) * ROUND;
-          const offset = -start;
-          start += length;
-          return <circle key={p.key} cx="50" cy="50" r={RADIUS} fill="none" stroke={p.color} strokeWidth="12" strokeDasharray={`${length} ${ROUND - length}`} strokeDashoffset={offset} />;
-        })}
-      </svg>
-      <span className="absolute inset-0 flex flex-col items-center justify-center leading-tight" aria-hidden="true">
-        <span className="text-[28px] font-bold tabular-nums">{total}</span>
-        <span className="text-[11.5px] text-ink-2">{caption}</span>
-      </span>
-    </div>
+    <section className={`flex-[1_1_300px] ${card}`}>
+      <CardHeader icon={PieChart} tone="bg-brand-soft text-brand" title={d.statusTitle} help={d.statusHelp} right={<CountChip>{d.total(total)}</CountChip>} />
+      <div className="px-4 sm:px-6 py-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+        <div className="relative w-[136px] h-[136px] shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+            <circle cx="50" cy="50" r={RADIUS} fill="none" stroke="#F1F3F4" strokeWidth="12" />
+            {parts.filter((p) => p.value > 0).map((p) => {
+              const length = (p.value / total) * ROUND;
+              const offset = -start;
+              start += length;
+              return (
+                <circle key={p.key} data-status={p.key} cx="50" cy="50" r={RADIUS} fill="none" stroke={p.color} className="cursor-pointer"
+                  strokeWidth={active === p.key ? 16 : 12} opacity={active && active !== p.key ? 0.35 : 1}
+                  strokeDasharray={`${length} ${ROUND - length}`} strokeDashoffset={offset}
+                  onPointerEnter={() => setActive(p.key)} onPointerLeave={() => setActive(null)} onClick={() => navigate(link(p))} />
+              );
+            })}
+          </svg>
+          <span className="absolute inset-0 flex flex-col items-center justify-center leading-tight pointer-events-none">
+            <span className="text-[28px] font-bold tabular-nums">{shown ? shown.value : total}</span>
+            <span className="text-[11.5px] text-ink-2">{shown ? `${shown.label} ${share(shown)}%` : d.ringCaption}</span>
+          </span>
+        </div>
+        <ul className="flex-[1_1_150px] min-w-0 flex flex-col list-none p-0 m-0">
+          {parts.map((p) => (
+            <li key={p.key}>
+              <Link to={link(p)} onPointerEnter={() => setActive(p.key)} onPointerLeave={() => setActive(null)}
+                onFocus={() => setActive(p.key)} onBlur={() => setActive(null)}
+                className={`flex items-center gap-2 min-h-[34px] px-2 -mx-2 rounded-lg text-[13px] min-w-0 no-underline text-inherit ${active === p.key ? 'bg-[#F1F4F9]' : ''}`}>
+                <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: p.color }} />
+                <span className="text-ink-3 truncate">{p.label}</span>
+                <span className="ml-auto font-bold tabular-nums">{p.value}</span>
+                <span className="w-9 text-right text-[11.5px] text-ink-2 tabular-nums">{share(p)}%</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -43,7 +74,8 @@ function PanelLink({ to, children }) {
   );
 }
 
-function usePanel(path) {
+// `refresh`: change it to load the data again; the old data stays on screen meanwhile.
+function usePanel(path, refresh) {
   const api = useApi();
   const [state, setState] = useState({ data: null, failed: false });
   useEffect(() => {
@@ -52,7 +84,7 @@ function usePanel(path) {
       .then((data) => setState({ data, failed: false }))
       .catch((error) => { if (error.name !== 'AbortError') setState({ data: null, failed: true }); });
     return () => controller.abort();
-  }, [api, path]);
+  }, [api, path, refresh]);
   return state;
 }
 
@@ -61,8 +93,8 @@ function PanelText({ failed, children }) {
 }
 
 // Open claims per active staff member; the red part of the bar is overdue.
-export function TeamWorkload() {
-  const { data, failed } = usePanel('/staff');
+export function TeamWorkload({ refresh }) {
+  const { data, failed } = usePanel('/staff', refresh);
   const staff = (data ?? []).filter((p) => p.role === 'staff' && p.is_active).sort((a, b) => b.open_claims - a.open_claims || a.name.localeCompare(b.name));
   const most = Math.max(1, ...staff.map((p) => p.open_claims));
   return (
@@ -94,8 +126,8 @@ export function TeamWorkload() {
 }
 
 // The latest rows of the Modified log as a timeline.
-export function RecentActivity() {
-  const { data, failed } = usePanel('/change-logs');
+export function RecentActivity({ refresh }) {
+  const { data, failed } = usePanel('/change-logs', refresh);
   const rows = (data?.items ?? []).slice(0, 5);
   return (
     <section className={`flex-[2_1_440px] ${card}`}>

@@ -56,7 +56,8 @@ def mysql_connection(mysql_engine):
 @pytest.fixture
 def mysql_app(app, mysql_connection):
     def test_session():
-        with Session(bind=mysql_connection, join_transaction_mode="create_savepoint") as session:
+        with Session(bind=mysql_connection, join_transaction_mode="create_savepoint",
+                     expire_on_commit=False) as session:
             yield session
 
     app.dependency_overrides[get_db] = test_session

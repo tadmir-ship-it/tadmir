@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 /* Tables in the artifact style: brand header row, light zebra rows, hover tint. */
+/* Dashboard card background: sakura pink at 10% on white. */
+:root { --sakura: linear-gradient(rgba(255, 183, 197, 0.1), rgba(255, 183, 197, 0.1)); }
+.sakura-card { background: var(--sakura), #fff; }
 .crm-table thead th { background: #0832a8; color: #fff; font-weight: 700; letter-spacing: .02em; border-bottom: 0; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .16); }
 .crm-table thead th:last-child { box-shadow: none; }
 .crm-table tbody td, .crm-table tbody th { border-bottom-color: #EEF2F7; }

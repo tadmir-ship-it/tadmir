@@ -19,7 +19,7 @@ export default function Tilt({ className = '', glow = 'rgba(10,62,204,0.06)', ch
     Object.assign(inner.current.style, {
       transform: `perspective(700px) rotateX(${-dy * 14 * f}deg) rotateY(${dx * 14 * f}deg) translate(${dx * 8 * f}px, ${dy * 8}px) scale(${1 + 0.04 * f})`,
       transition: 'transform 140ms ease-out, box-shadow 200ms ease-out',
-      background: `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${glow}, transparent 65%) #fff`,
+      background: `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${glow}, transparent 65%), var(--sakura), #fff`,
       boxShadow: '0 14px 30px -12px rgba(10,62,204,0.38)',
       borderRadius: '14px',
       zIndex: 1,
