@@ -1,11 +1,13 @@
-import { AlertTriangle, CheckCircle2, Inbox, Loader, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ClipboardList, Inbox, Loader, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
-import { OverdueBadge, PriorityBadge } from '../components/Badges.jsx';
+import Avatar from '../components/Avatar.jsx';
+import { PriorityBadge } from '../components/Badges.jsx';
+import CardHeader from '../components/CardHeader.jsx';
+import DueCell from '../components/DueCell.jsx';
 import KpiStrip from '../components/KpiStrip.jsx';
 import t, { categoryName } from '../i18n/index.js';
-import { shortDate, shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 const m = t.myClaims;
@@ -17,25 +19,13 @@ const SELECT_STYLE = {
   resolved: 'border-green-600 bg-green-50 text-green-800',
 };
 
-function DueCell({ row }) {
-  if (row.status === 'resolved') return <span className="text-green-800">{c.autoClose} {shortDate(row.auto_close_at)}</span>;
-  if (row.overdue) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span className="font-bold text-red-700">{shortDateTime(row.due_at)}</span><OverdueBadge />
-      </span>
-    );
-  }
-  return shortDateTime(row.due_at);
-}
-
 function StatusSelect({ row, busy, onChange }) {
   const options = [row.status, ...row.next_statuses];
   return (
     <label className="relative inline-flex items-center">
       <span className="sr-only">{m.statusOf(row.claim_number)}</span>
       <select value={row.status} disabled={busy} onChange={(e) => onChange(row, e.target.value)}
-        className={`h-11 sm:h-9 min-w-[150px] border rounded-lg px-2.5 text-[13px] font-bold disabled:opacity-60 ${SELECT_STYLE[row.status]}`}>
+        className={`h-11 sm:h-9 min-w-[150px] border rounded-full px-3 text-[13px] font-bold disabled:opacity-60 ${SELECT_STYLE[row.status]}`}>
         {options.map((value) => <option key={value} value={value}>{t.status[value]}</option>)}
       </select>
     </label>
@@ -100,10 +90,7 @@ export default function MyClaims() {
       )}
 
       <section className="bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0">
-        <header className="px-4 sm:px-6 py-4 border-b border-gray-200">
-          <h2 className="text-base font-bold">{m.tableTitle}</h2>
-          <p className="text-xs text-gray-500">{m.tableHelp}</p>
-        </header>
+        <CardHeader icon={ClipboardList} title={m.tableTitle} help={m.tableHelp} />
         {message && (
           <p role={message.ok ? 'status' : 'alert'}
             className={`mx-4 sm:mx-6 my-4 px-4 py-2.5 rounded-lg text-sm border ${message.ok ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-700'}`}>
@@ -122,10 +109,10 @@ export default function MyClaims() {
             <tbody>
               {data && !error && data.items.map((row) => (
                 <tr key={row.id} className={row.overdue ? 'bg-[#fff7f7]' : ''}>
-                  <th scope="row" className="px-4 py-2.5 border-b border-gray-100 font-medium whitespace-nowrap">
-                    <Link to={`/claims/${row.id}`} className="text-brand hover:text-brand-dark no-underline">{row.claim_number}</Link>
+                  <th scope="row" className={`px-4 py-2.5 border-b border-gray-100 whitespace-nowrap ${row.overdue ? 'shadow-[inset_3px_0_0_#C5221F]' : ''}`}>
+                    <Link to={`/claims/${row.id}`} className="text-brand hover:text-brand-dark font-bold no-underline">{row.claim_number}</Link>
                   </th>
-                  <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700">{row.customer_name}</td>
+                  <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700"><span className="inline-flex items-center gap-2"><Avatar name={row.customer_name} />{row.customer_name}</span></td>
                   <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700">{categoryName(row)}</td>
                   <td className="px-4 py-2.5 border-b border-gray-100"><PriorityBadge priority={row.priority} /></td>
                   <td className="px-4 py-2.5 border-b border-gray-100 whitespace-nowrap text-gray-700"><DueCell row={row} /></td>
@@ -141,7 +128,12 @@ export default function MyClaims() {
             {error} <button type="button" onClick={() => setReload((n) => n + 1)} className="underline font-bold">{c.retry}</button>
           </p>
         )}
-        {data && !error && data.items.length === 0 && <p className="px-4 py-8 text-center text-sm text-gray-500">{m.empty}</p>}
+        {data && !error && data.items.length === 0 && (
+          <div className="px-6 py-12 flex flex-col items-center text-center gap-2">
+            <span className="w-12 h-12 rounded-2xl bg-[#E6F4EA] text-[#137333] flex items-center justify-center"><CheckCircle2 size={22} aria-hidden="true" /></span>
+            <p className="m-0 text-[13px] text-ink-2">{m.empty}</p>
+          </div>
+        )}
       </section>
       <p className="text-xs text-gray-600">{m.footnote}</p>
     </>

@@ -1,19 +1,72 @@
-import { ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Check, CheckCircle2, FileText, History, Lock, Send, SlidersHorizontal, StickyNote, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
-import { OverdueBadge, PriorityBadge, StatusBadge } from '../components/Badges.jsx';
+import Avatar from '../components/Avatar.jsx';
+import { PriorityBadge, StatusBadge } from '../components/Badges.jsx';
+import CardHeader from '../components/CardHeader.jsx';
+import { TimelineItem } from '../components/DashboardPanels.jsx';
 import t, { categoryName } from '../i18n/index.js';
-import { durationSince, fullDateTime, shortDateTime } from '../services/format.js';
+import { fullDateTime, shortDate, shortDateTime, spanText } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 const d = t.detail;
 const card = 'bg-white border border-line rounded-[20px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_6px_18px_rgba(60,64,67,0.06)] min-w-0';
 const selectClass = 'h-11 sm:h-10 border border-gray-300 rounded-lg px-2.5 font-normal bg-white text-gray-900 disabled:bg-gray-50 disabled:text-gray-600';
-const HISTORY_DOT = { new_claim: 'bg-gray-500', assignment: 'bg-brand', priority: 'bg-brand', status: 'bg-amber-600', note: 'bg-gray-400' };
+const STEPS = ['new', 'in_progress', 'resolved', 'closed'];
 
-function initials(name) {
-  return name.trim().split(/\s+/).map((p) => p.charAt(0)).join('').slice(0, 2).toUpperCase();
+// New → In progress → Resolved → Closed, with the finished steps ticked.
+function ProgressSteps({ status }) {
+  const current = STEPS.indexOf(status);
+  return (
+    <ol aria-label={d.progress} className="list-none m-0 p-0 flex">
+      {STEPS.map((step, i) => {
+        const done = i < current || status === 'closed';
+        const active = i === current && !done;
+        return (
+          <li key={step} aria-current={i === current ? 'step' : undefined} className="relative flex-1 min-w-0 flex flex-col items-center text-center gap-1.5">
+            {i > 0 && <span aria-hidden="true" className={`absolute top-[13px] right-1/2 w-full h-0.5 ${i <= current ? 'bg-brand' : 'bg-line'}`} />}
+            <span aria-hidden="true" className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
+              done ? 'bg-brand border-brand text-white' : active ? 'bg-white border-brand text-brand ring-4 ring-brand-soft' : 'bg-white border-line-strong text-ink-2'}`}>
+              {done ? <Check size={15} /> : i + 1}
+            </span>
+            <span className={`text-xs sm:text-[13px] ${i === current ? 'font-bold text-ink' : 'text-ink-2'}`}>{t.status[step]}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Fact({ icon: Icon, tone, label, value, note, noteTone = 'text-ink-2' }) {
+  return (
+    <div className="min-w-0 px-4 py-4 sm:px-[22px] shadow-[inset_1px_0_0_#EEF2F7,inset_0_1px_0_#EEF2F7]">
+      <p className="m-0 flex items-center gap-2 text-[12.5px] font-bold text-ink-2">
+        <span className={`w-7 h-7 shrink-0 rounded-lg flex items-center justify-center ${tone}`}><Icon size={15} aria-hidden="true" /></span>{label}
+      </p>
+      <p className="m-0 mt-2 text-[15px] sm:text-[17px] font-bold break-words tabular-nums">{value}</p>
+      {note && <p className={`m-0 mt-0.5 text-xs ${noteTone}`}>{note}</p>}
+    </div>
+  );
+}
+
+// What matters at a glance: deadline, person in charge, when it came in, notes.
+function KeyFacts({ claim }) {
+  const open = ['new', 'in_progress'].includes(claim.status);
+  const left = new Date(claim.due_at).getTime() - Date.now();
+  const limit = `${t.priority[claim.priority]}: ${d.limits[claim.priority]}`;
+  const deadline = open
+    ? { value: shortDateTime(claim.due_at), note: `${claim.overdue ? d.overdueBy(spanText(-left)) : d.timeLeft(spanText(left))} · ${limit}`,
+      tone: claim.overdue ? 'bg-[#FCE8E6] text-[#C5221F]' : 'bg-[#FEF7E0] text-[#A35200]', noteTone: claim.overdue ? 'text-[#C5221F] font-bold' : undefined }
+    : { value: t.status[claim.status], note: claim.status === 'resolved' ? d.autoCloseOn(shortDate(claim.auto_close_at)) : d.closedNote, tone: 'bg-[#E6F4EA] text-[#137333]' };
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 bg-white border border-line rounded-[18px] overflow-hidden shadow-[0_1px_2px_rgba(60,64,67,0.05),0_4px_14px_rgba(60,64,67,0.05)]">
+      <Fact icon={CalendarClock} label={d.deadline} {...deadline} />
+      <Fact icon={UserRound} tone="bg-[#EEF0FD] text-[#3949C8]" label={d.assignedTo} value={claim.assignee?.name ?? t.claims.unassigned} />
+      <Fact icon={Send} tone="bg-brand-soft text-brand" label={d.submittedOn} value={shortDateTime(claim.submitted_at)} note={categoryName(claim)} />
+      <Fact icon={StickyNote} tone="bg-[#F1F3F4] text-ink-3" label={d.notes} value={claim.notes.length} />
+    </div>
+  );
 }
 
 function Info({ label, children, wide }) {
@@ -193,31 +246,34 @@ export default function ClaimDetail() {
   if (error) return <>{back}<p role="alert" className="text-red-700">{error}</p></>;
   if (!claim) return <>{back}<p className="text-gray-600 text-sm">{t.loading}</p></>;
 
-  const overdueFor = claim.overdue ? durationSince(claim.due_at) : '';
-
   return (
     <>
       {back}
+      <section className={`${card} px-4 sm:px-6 py-5 flex flex-col gap-6`}>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl leading-[1.4] font-bold">{claim.claim_number}</h1>
-            <StatusBadge status={claim.status} large />
-            <PriorityBadge priority={claim.priority} large />
-            {claim.overdue && <OverdueBadge>{d.overdueBy(overdueFor)}</OverdueBadge>}
+        <div className="flex items-center gap-4 min-w-0">
+          <span aria-hidden="true" className="hidden sm:flex w-14 h-14 shrink-0 rounded-2xl bg-brand-soft text-brand text-2xl font-bold items-center justify-center">{[...claim.customer_name.trim()][0]?.toUpperCase()}</span>
+          <div className="flex flex-col gap-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl leading-[1.4] font-bold">{claim.claim_number}</h1>
+              <StatusBadge status={claim.status} large />
+              <PriorityBadge priority={claim.priority} large />
+            </div>
+            <p className="text-sm text-ink-2 break-words">{claim.customer_name} · {categoryName(claim)} · {d.submittedOn} {fullDateTime(claim.submitted_at)}</p>
           </div>
-          <p className="text-sm text-gray-600">{claim.customer_name} · {categoryName(claim)} · {d.submittedOn} {fullDateTime(claim.submitted_at)}</p>
         </div>
         {claim.next_statuses.includes('resolved') && (
           <div className="flex flex-col items-stretch sm:items-end gap-1 w-full sm:w-auto">
             <button type="button" onClick={markResolved} disabled={resolving}
-              className="min-h-[44px] rounded-lg bg-green-800 text-white px-[18px] text-sm font-bold hover:bg-green-900 disabled:opacity-50">
-              {resolving ? d.saving : d.markResolved}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full bg-green-800 text-white px-[18px] text-sm font-bold hover:bg-green-900 disabled:opacity-50">
+              <CheckCircle2 size={17} aria-hidden="true" />{resolving ? d.saving : d.markResolved}
             </button>
             {resolveError && <p role="alert" className="text-[13px] text-red-700">{resolveError}</p>}
           </div>
         )}
       </div>
+      <ProgressSteps status={claim.status} />
+      </section>
       {resolvedBanner && claim.status === 'resolved' && (
         <div role="status" className="flex items-center gap-2.5 px-4 py-3 rounded-[10px] bg-green-50 border border-green-200 text-green-800 text-sm">
           <CheckCircle2 size={18} aria-hidden="true" className="shrink-0" />
@@ -225,10 +281,12 @@ export default function ClaimDetail() {
         </div>
       )}
 
+      <KeyFacts claim={claim} />
+
       <div className="flex flex-wrap gap-5 items-start">
         <div className="flex-[999_1_520px] min-w-0 flex flex-col gap-5">
           <section className={card}>
-            <header className="px-5 sm:px-6 py-4 border-b border-gray-200"><h2 className="text-base font-bold">{d.fromForm}</h2></header>
+            <CardHeader icon={FileText} title={d.fromForm} />
             <dl className="px-5 sm:px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
               <Info label={d.customerName}>{claim.customer_name}</Info>
               <Info label={d.email}><a href={`mailto:${claim.customer_email}`} className="text-brand">{claim.customer_email}</a></Info>
@@ -236,21 +294,19 @@ export default function ClaimDetail() {
               <Info label={d.orderNo}>{claim.order_number}</Info>
               <Info label={d.category}>{categoryName(claim)}</Info>
               <Info label={d.numberSent}>{d.confirmationAt(shortDateTime(claim.submitted_at))}</Info>
-              <Info label={d.description} wide><span className="whitespace-pre-wrap leading-7 text-gray-700">{claim.description}</span></Info>
+              <Info label={d.description} wide><span className="block whitespace-pre-wrap leading-7 text-ink-3 bg-[#F8FAFD] border border-line-soft rounded-2xl px-4 py-3">{claim.description}</span></Info>
             </dl>
           </section>
 
           <section className={card}>
-            <header className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-gray-200">
-              <h2 className="text-base font-bold">{d.notes}</h2>
-              <span className="inline-flex items-center gap-1.5 text-xs text-gray-500"><Lock size={14} aria-hidden="true" />{d.notesPrivate}</span>
-            </header>
+            <CardHeader icon={StickyNote} tone="bg-[#EEF0FD] text-[#3949C8]" title={d.notes}
+              help={<span className="inline-flex items-center gap-1.5"><Lock size={13} aria-hidden="true" />{d.notesPrivate}</span>} />
             <div className="px-5 sm:px-6 py-5 flex flex-col gap-4">
               {claim.notes.length === 0 && <p className="text-sm text-gray-500">{d.noNotes}</p>}
               {claim.notes.map((note) => (
                 <article key={note.id} className="flex gap-3">
-                  <span className="w-8 h-8 rounded-full bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">{initials(note.author.name)}</span>
-                  <div className="flex-1 min-w-0 text-sm">
+                  <Avatar name={note.author.name} />
+                  <div className="flex-1 min-w-0 text-sm bg-[#F8FAFD] border border-line-soft rounded-2xl px-4 py-3">
                     <p><strong>{note.author.name}</strong> <span className="text-gray-500 text-xs">{shortDateTime(note.created_at)}</span></p>
                     <p className="mt-1 leading-7 text-gray-700 whitespace-pre-wrap break-words">{note.body}</p>
                   </div>
@@ -263,29 +319,16 @@ export default function ClaimDetail() {
 
         <aside className="flex-[1_1_300px] min-w-0 flex flex-col gap-5">
           <section className={card}>
-            <header className="px-5 sm:px-6 py-4 border-b border-gray-200"><h2 className="text-base font-bold">{d.handling}</h2></header>
+            <CardHeader icon={SlidersHorizontal} tone="bg-[#FEF7E0] text-[#A35200]" title={d.handling} />
             <HandlingForm claim={claim} staff={staff} manager={manager} onSaved={saved} />
           </section>
 
-          {['new', 'in_progress'].includes(claim.status) && (
-            <section className={`rounded-[20px] border px-5 py-4 text-sm ${claim.overdue ? 'bg-red-50 border-red-200 text-red-900' : 'bg-white border-gray-200 text-gray-700'}`}>
-              <h2 className={`text-sm font-bold ${claim.overdue ? 'text-red-700' : 'text-gray-900'}`}>{d.deadline}</h2>
-              <p className="mt-1.5">{d.dueText(fullDateTime(claim.due_at), t.priority[claim.priority], d.limits[claim.priority])}</p>
-              {claim.overdue && <p className="mt-1 font-bold">{d.overdueBy(overdueFor)}</p>}
-            </section>
-          )}
-
           <section className={card}>
-            <header className="px-5 sm:px-6 py-4 border-b border-gray-200"><h2 className="text-base font-bold">{d.history}</h2></header>
-            <ol className="px-5 sm:px-6 py-5 list-none flex flex-col gap-3.5 text-[13px]">
-              {claim.history.map((h) => (
-                <li key={h.id} className="flex gap-2.5">
-                  <span className={`w-2.5 h-2.5 mt-1 rounded-full shrink-0 ${HISTORY_DOT[h.change_type] ?? 'bg-gray-400'}`} />
-                  <span className="min-w-0 break-words">
-                    <strong>{d.historyLabel[h.change_type]}</strong> {d.historyText(h)}
-                    <br /><span className="text-gray-500">{shortDateTime(h.created_at)}{h.actor ? ` · ${h.actor.name}` : ''}</span>
-                  </span>
-                </li>
+            <CardHeader icon={History} tone="bg-[#E4F7FB] text-[#00838F]" title={d.history} />
+            <ol className="px-4 sm:px-6 py-5 m-0 list-none">
+              {claim.history.map((h, i) => (
+                <TimelineItem key={h.id} type={h.change_type} title={d.historyLabel[h.change_type]} last={i === claim.history.length - 1}
+                  meta={`${shortDateTime(h.created_at)}${h.actor ? ` · ${h.actor.name}` : ''}`}>{d.historyText(h)}</TimelineItem>
               ))}
             </ol>
           </section>

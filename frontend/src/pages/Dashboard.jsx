@@ -6,9 +6,11 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { PriorityBadge } from '../components/Badges.jsx';
+import CardHeader from '../components/CardHeader.jsx';
+import { RecentActivity, StatusRing, TeamWorkload } from '../components/DashboardPanels.jsx';
 import KpiStrip from '../components/KpiStrip.jsx';
 import t, { categoryName } from '../i18n/index.js';
-import { averageText, fullDateTime, spanText } from '../services/format.js';
+import { averageText, fullDateTime, shortDateTime, spanText } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 const d = t.dashboard;
@@ -42,20 +44,6 @@ function ClaimLink({ row }) {
     <th scope="row" className="px-4 py-3 border-b border-gray-100 font-medium whitespace-nowrap">
       <Link to={`/claims/${row.id}`} className="text-brand hover:text-brand-dark font-bold no-underline">{row.claim_number}</Link>
     </th>
-  );
-}
-
-// Card header in one style everywhere: icon tile, title, help text and an optional chip / link on the right.
-function CardHeader({ icon: Icon, tone, title, help, right }) {
-  return (
-    <header className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-line-soft">
-      <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tone}`}><Icon size={19} aria-hidden="true" /></span>
-      <div className="flex-1 min-w-0">
-        <h2 className="text-base font-bold leading-snug">{title}</h2>
-        <p className="text-xs text-ink-2 mt-0.5">{help}</p>
-      </div>
-      {right}
-    </header>
   );
 }
 
@@ -153,7 +141,8 @@ export default function Dashboard() {
       ]} />
 
       <div className="flex flex-wrap gap-5 items-stretch">
-        <section className={`flex-[999_1_560px] flex flex-col ${card}`}>
+        <div className="flex-[999_1_790px] min-w-0 flex flex-col gap-5">
+        <section className={`flex flex-col ${card}`}>
           <CardHeader icon={AlertTriangle} tone="bg-[#FCE8E6] text-[#C5221F]" title={d.overdueTitle} help={d.overdueHelp}
             right={data.overdue.length > 0
               ? <CountChip tone="bg-[#FCE8E6] text-[#C5221F]">{d.count(data.overdue.length)}</CountChip>
@@ -184,18 +173,38 @@ export default function Dashboard() {
             )}
         </section>
 
-        <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-5">
-          <section className={card}>
+          <section className={`flex-1 ${card}`}>
+            <CardHeader icon={UserPlus} tone="bg-brand-soft text-brand" title={d.waitingTitle} help={d.waitingHelp}
+              right={data.waiting.length > 0 ? <CountChip>{d.count(data.waiting.length)}</CountChip> : null} />
+            {data.waiting.length === 0 ? <Empty icon={CheckCircle2} tone="bg-[#E6F4EA] text-[#137333]" title={d.allClear} text={d.noWaiting} /> : (
+              <Table headers={[t.claims.claimNo, t.claims.customer, t.claims.category, t.claims.submitted, d.timeLeft, <span key="a" className="sr-only">{d.assign}</span>]}>
+                {data.waiting.map((row) => (
+                  <tr key={row.id}>
+                    <ClaimLink row={row} />
+                    <td className={td}>{row.customer_name}</td>
+                    <td className={td}>{categoryName(row)}</td>
+                    <td className={td}>{shortDateTime(row.submitted_at)}</td>
+                    <td className={td}><TimeLeft ms={new Date(row.due_at).getTime() - now} /></td>
+                    <td className={`${td} text-right`}>
+                      <Link to={`/claims/${row.id}`} className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-brand text-white text-[13px] font-bold no-underline hover:bg-brand-dark">
+                        <UserPlus size={15} aria-hidden="true" />{d.assign}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </Table>
+            )}
+          </section>
+        </div>
+
+        <div className="flex-[1_1_320px] min-w-0 flex flex-wrap gap-5">
+          <section className={`flex-[1_1_300px] ${card}`}>
             <CardHeader icon={PieChart} tone="bg-brand-soft text-brand" title={d.statusTitle} help={d.statusHelp}
               right={<CountChip>{d.total(statusTotal)}</CountChip>} />
-            <div className="px-4 sm:px-6 py-5">
-              <div className="flex h-3 rounded-full overflow-hidden bg-[#F1F3F4]" role="img"
-                aria-label={STATUS.map((s) => `${t.status[s.key]} ${data.counts[s.key] || 0}`).join(', ')}>
-                {statusTotal > 0 && STATUS.map((s) => (data.counts[s.key] ? (
-                  <span key={s.key} style={{ width: `${(data.counts[s.key] / statusTotal) * 100}%`, background: s.color }} className="h-full first:rounded-l-full last:rounded-r-full" />
-                ) : null))}
-              </div>
-              <ul className="mt-4 flex flex-col gap-2.5 list-none p-0 m-0">
+            <div className="px-4 sm:px-6 py-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+              <StatusRing total={statusTotal} caption={d.ringCaption}
+                parts={STATUS.map((x) => ({ key: x.key, label: t.status[x.key], value: data.counts[x.key] || 0, color: x.color }))} />
+              <ul className="flex-[1_1_150px] min-w-0 flex flex-col gap-2.5 list-none p-0 m-0">
                 {STATUS.map((s) => {
                   const n = data.counts[s.key] || 0;
                   return (
@@ -211,7 +220,7 @@ export default function Dashboard() {
             </div>
           </section>
 
-          <section className={card}>
+          <section className={`flex-[1_1_300px] ${card}`}>
             <CardHeader icon={Tags} tone="bg-[#EEF0FD] text-[#3949C8]" title={d.byCategory} help={d.byCategoryHelp}
               right={categoryTotal > 0 ? <CountChip>{d.total(categoryTotal)}</CountChip> : null} />
             {data.by_category.length === 0 ? <Empty icon={Tags} tone="bg-[#F1F3F4] text-ink-2" text={d.noClaims} /> : (
@@ -238,28 +247,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <section className={card}>
-        <CardHeader icon={UserPlus} tone="bg-brand-soft text-brand" title={d.waitingTitle} help={d.waitingHelp}
-          right={data.waiting.length > 0 ? <CountChip>{d.count(data.waiting.length)}</CountChip> : null} />
-        {data.waiting.length === 0 ? <Empty icon={CheckCircle2} tone="bg-[#E6F4EA] text-[#137333]" title={d.allClear} text={d.noWaiting} /> : (
-          <Table headers={[t.claims.claimNo, t.claims.customer, t.claims.category, t.claims.submitted, d.timeLeft, <span key="a" className="sr-only">{d.assign}</span>]}>
-            {data.waiting.map((row) => (
-              <tr key={row.id}>
-                <ClaimLink row={row} />
-                <td className={td}><span className="inline-flex items-center gap-2"><Avatar name={row.customer_name} />{row.customer_name}</span></td>
-                <td className={td}>{categoryName(row)}</td>
-                <td className={td}>{fullDateTime(row.submitted_at)}</td>
-                <td className={td}><TimeLeft ms={new Date(row.due_at).getTime() - now} /></td>
-                <td className={`${td} text-right`}>
-                  <Link to={`/claims/${row.id}`} className="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full bg-brand text-white text-[13px] font-bold no-underline hover:bg-brand-dark">
-                    <UserPlus size={15} aria-hidden="true" />{d.assign}
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </section>
+      <div className="flex flex-wrap gap-5 items-stretch">
+        <TeamWorkload />
+        <RecentActivity />
+      </div>
     </>
   );
 }

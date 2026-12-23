@@ -1,13 +1,14 @@
 import {
-  AlertTriangle, ChevronLeft, ChevronRight, Filter, Inbox, Info, Search, Tags, Timer, UserRound, X,
+  AlertTriangle, ChevronLeft, ChevronRight, Filter, Inbox, Info, Search, Tags, UserRound, X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Avatar from '../components/Avatar.jsx';
+import DueCell from '../components/DueCell.jsx';
 import { PriorityBadge, StatusBadge } from '../components/Badges.jsx';
 import t, { categoryName } from '../i18n/index.js';
 import { request } from '../services/api.js';
-import { shortDate, shortDateTime } from '../services/format.js';
+import { shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
 
 const c = t.claims;
@@ -25,21 +26,6 @@ function IconSelect({ icon: Icon, children, ...props }) {
       <select {...props} className={`${field} pl-9 pr-2.5`}>{children}</select>
     </span>
   );
-}
-
-function DueCell({ row }) {
-  if (row.status === 'resolved') {
-    return <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold bg-[#E6F4EA] text-[#137333]">{c.autoClose} {shortDate(row.auto_close_at)}</span>;
-  }
-  if (row.status === 'closed') return <span className="text-gray-400">—</span>;
-  if (row.overdue) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold bg-[#FCE8E6] text-[#C5221F]">
-        <AlertTriangle size={13} aria-hidden="true" />{shortDateTime(row.due_at)} · {c.overdue}
-      </span>
-    );
-  }
-  return <span className="inline-flex items-center gap-1.5 text-ink-3"><Timer size={14} aria-hidden="true" className="text-[#80868B]" />{shortDateTime(row.due_at)}</span>;
 }
 
 export default function ClaimList() {

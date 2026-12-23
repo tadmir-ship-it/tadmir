@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import Avatar from '../components/Avatar.jsx';
+import { Change, CHANGE_ICON, actorName } from '../components/ChangeText.jsx';
 import t from '../i18n/index.js';
 import { shortDateTime } from '../services/format.js';
 import { useApi } from '../services/useApi.js';
@@ -16,10 +18,9 @@ function dayRange(day) {
   return { from: start.toISOString(), to: end.toISOString() };
 }
 
-function actorName(row) {
-  if (row.actor_type === 'system') return g.system;
-  if (row.actor_type === 'customer') return g.customer;
-  return row.actor?.name ?? g.deletedUser;
+function TypeChip({ type }) {
+  const { icon: Icon, tone } = CHANGE_ICON[type];
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}><Icon size={13} aria-hidden="true" />{g.types[type]}</span>;
 }
 
 function Target({ row }) {
@@ -28,17 +29,6 @@ function Target({ row }) {
   }
   if (row.target_type === 'user') return <Link to="/settings" className="text-brand hover:text-brand-dark no-underline">{row.target_label ?? g.deletedUser}</Link>;
   return <Link to="/settings" className="text-brand hover:text-brand-dark no-underline">{g.categoryTarget}</Link>;
-}
-
-// "In progress → **Resolved**" for value changes; the stored summary for everything else.
-function Change({ row }) {
-  if (['status', 'priority', 'assignment'].includes(row.change_type) && row.after) {
-    const auto = row.actor_type === 'system' ? ` ${g.autoClose}` : '';
-    return <>{t.label(row.before) ?? g.unassigned} → <strong>{t.label(row.after)}</strong>{auto}</>;
-  }
-  if (row.change_type === 'note' && row.after) return <span className="break-words">{g.noteAdded(row.after)}</span>;
-  const text = row.summary.replace(/^CLM-\d{4}-\d+: /, '');
-  return <span className="break-words">{g.summary(text)}</span>;
 }
 
 export default function ModifiedLog() {
@@ -139,9 +129,9 @@ export default function ModifiedLog() {
               {rows && rows.map((row) => (
                 <tr key={row.id}>
                   <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700">{shortDateTime(row.created_at)}</td>
-                  <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700">{actorName(row)}</td>
+                  <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700"><span className="inline-flex items-center gap-2"><Avatar name={actorName(row)} />{actorName(row)}</span></td>
                   <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap"><Target row={row} /></td>
-                  <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700">{g.types[row.change_type]}</td>
+                  <td className="px-4 py-3 border-b border-gray-100 whitespace-nowrap text-gray-700"><TypeChip type={row.change_type} /></td>
                   <td className="px-4 py-3 border-b border-gray-100 text-gray-700 min-w-[280px]"><Change row={row} /></td>
                 </tr>
               ))}
