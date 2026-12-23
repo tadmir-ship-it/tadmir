@@ -1,11 +1,12 @@
 import {
-  ArrowUpRight, ChevronDown, FileText, Headset, History, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus,
+  ArrowUpRight, ChevronDown, FileText, Headset, History, KeyRound, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus,
   Search, Sparkles, Users, X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { homePath, useAuth } from '../auth.jsx';
 import t from '../i18n/index.js';
+import ChangePasswordDialog from './ChangePasswordDialog.jsx';
 import LanguageToggle from './LanguageToggle.jsx';
 
 const NAV_KEY = 'claimcrm.nav';
@@ -91,6 +92,7 @@ function Sidebar({ user, rail = false, onNavigate, onToggleRail }) {
 
 function AccountMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false);
+  const [changing, setChanging] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
@@ -118,12 +120,17 @@ function AccountMenu({ user, onSignOut }) {
             <p className="m-0 text-sm font-bold text-ink">{user.name}</p>
             <p className="m-0 text-xs text-ink-2">{t.roles[user.role]}</p>
           </div>
+          <button type="button" onClick={() => { setOpen(false); setChanging(true); }}
+            className="w-full mt-1 flex items-center gap-2 px-3 min-h-[44px] rounded-xl border-0 bg-transparent text-sm text-ink-3 cursor-pointer hover:bg-[#F1F4F9]">
+            <KeyRound size={16} aria-hidden="true" />{t.password.title}
+          </button>
           <button type="button" onClick={onSignOut}
             className="w-full flex items-center gap-2 px-3 min-h-[44px] rounded-xl border-0 bg-transparent text-sm text-ink-3 cursor-pointer hover:bg-[#F1F4F9]">
             <LogOut size={16} aria-hidden="true" />{t.menu.signOut}
           </button>
         </div>
       )}
+      {changing && <div className="text-ink text-left"><ChangePasswordDialog user={user} onClose={() => setChanging(false)} /></div>}
     </div>
   );
 }

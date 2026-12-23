@@ -44,6 +44,8 @@ function summary(text) {
   if (m) return `スタッフアカウント「${m[1]}」を追加（ID ${m[2]}、サポート担当）`;
   m = text.match(/^Password reset for (.+) \(ID (\S+)\) by an administrator$/);
   if (m) return `${m[1]}（ID ${m[2]}）のパスワードを管理者がリセット`;
+  m = text.match(/^(.+) \(ID (\S+)\) changed their own password$/);
+  if (m) return `${m[1]}（ID ${m[2]}）が自分のパスワードを変更`;
   m = text.match(/^Added category "(.*)" \/ "(.*)"$/);
   if (m) return `カテゴリ「${m[2]}」（${m[1]}）を追加`;
   m = text.match(/^Edited staff account (.+?): (.+)$/);
@@ -65,6 +67,27 @@ export default {
   },
   roles: { manager: 'マネージャー', staff: 'サポート担当' },
   close: '閉じる',
+  password: {
+    title: 'パスワードを変更',
+    current: '現在のパスワード',
+    next: '新しいパスワード',
+    repeat: '新しいパスワード（確認）',
+    hint: (n) => `${n}文字以上`,
+    showAll: 'パスワードを表示',
+    hideAll: 'パスワードを隠す',
+    save: '変更する',
+    saving: '保存中…',
+    cancel: 'キャンセル',
+    currentRequired: '現在のパスワードを入力してください。',
+    wrong: '現在のパスワードが正しくありません。',
+    locked: 'パスワードの間違いが続いたためロックしました。3分後にもう一度お試しください。',
+    tooShort: (n) => `${n}文字以上で入力してください。`,
+    same: '現在のパスワードとは異なるものを入力してください。',
+    mismatch: '新しいパスワードが一致しません。',
+    failed: 'パスワードを変更できませんでした。もう一度お試しください。',
+    done: 'パスワードを変更しました。',
+    doneHelp: 'この端末ではログインしたままです。このアカウントを使用中の他の端末はログアウトされました。',
+  },
   login: {
     title: 'ログイン',
     subtitle: 'マネージャーから受け取ったIDとパスワードを入力してください。',
