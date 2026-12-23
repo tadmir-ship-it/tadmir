@@ -5,7 +5,7 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 // The content tilts and leans toward the mouse with a soft glow, then springs back when the mouse leaves.
 // Mouse only: touch screens and people who turned motion off in their system settings see a still card.
 // The outer box keeps its place, so measuring it stays steady while the inside moves.
-export default function Tilt({ className = '', glow = 'rgba(10,62,204,0.11)', base = '#fff', children }) {
+export default function Tilt({ className = '', glow = 'rgba(10,62,204,0.06)', children }) {
   const inner = useRef(null);
 
   function move(event) {
@@ -19,7 +19,7 @@ export default function Tilt({ className = '', glow = 'rgba(10,62,204,0.11)', ba
     Object.assign(inner.current.style, {
       transform: `perspective(700px) rotateX(${-dy * 14 * f}deg) rotateY(${dx * 14 * f}deg) translate(${dx * 8 * f}px, ${dy * 8}px) scale(${1 + 0.04 * f})`,
       transition: 'transform 140ms ease-out, box-shadow 200ms ease-out',
-      background: `radial-gradient(circle 130px at ${x * 100}% ${y * 100}%, ${glow}, transparent 70%) ${base}`,
+      background: `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${glow}, transparent 65%) #fff`,
       boxShadow: '0 14px 30px -12px rgba(10,62,204,0.38)',
       borderRadius: '14px',
       zIndex: 1,
@@ -29,7 +29,7 @@ export default function Tilt({ className = '', glow = 'rgba(10,62,204,0.11)', ba
   function leave() {
     Object.assign(inner.current.style, {
       transform: '', background: '', boxShadow: '', borderRadius: '', zIndex: '',
-      transition: 'transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease-out',
+      transition: 'transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease-out',
     });
   }
 

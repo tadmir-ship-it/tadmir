@@ -87,11 +87,15 @@ function HandlingForm({ claim, staff, manager, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
 
-  useEffect(() => {
+  // Take over the saved values when the claim changes. Done while rendering, not in an effect: an effect also runs
+  // just after the form opens and could wipe a choice made in that moment.
+  const [shown, setShown] = useState(claim);
+  if (shown !== claim) {
+    setShown(claim);
     setStatus(claim.status);
     setPriority(claim.priority);
-    setAssignee(claim.assignee ? String(claim.assignee.id) : '');
-  }, [claim]);
+    setAssignee(assigneeId);
+  }
 
   const changed = status !== claim.status || priority !== claim.priority || assignee !== assigneeId;
   const statusOptions = [claim.status, ...claim.next_statuses];
